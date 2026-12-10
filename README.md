@@ -6,12 +6,26 @@
 
 <br/><br/>
 
+<a href="#brief"><strong>Brief</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#game--prototype"><strong>Game &amp; App</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#open-data--citations"><strong>Open Data &amp; Citations</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#file-structure"><strong>Files</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#math-background"><strong>Math Background (Bottom)</strong></a>
 
-<br/><br/>
+</div>
+
+<br/>
+
+## Brief
+
+- **Current Practice:** Most UAE date farms water every adult palm a fixed **275 L/day** year-round, winter or summer, regardless of well salinity.
+- **Why Research Says It Fails:** About **97%** of Abu Dhabi groundwater is salty. UAE field research proves salty water (`15 dS/m`) slows root uptake—so a palm only needs **~120–137 L/day** even with extra water to flush salt past the roots. Pouring `275 L/day` wastes half the well, breaks annual legal quotas, and dumps tons of salt onto the sand.
+- **How We Solved It:** **SAQI 55** pairs a one-time **10L bucket** pipe test, a weekly **50 AED salt-pen** reading, and free **Open-Meteo** daily evaporation data to speak exact daily valve minutes in the farm worker's native language at **0 AED** recurring cost.
+- **How This README Is Structured:** Visual overview below → **Game & Mobile Prototype** → **Open Data & Research Citations** → **File Structure** → **Math Background & Developer Note** at the very end.
+
+<br/>
+
+<div align="center">
 
 <img src="./assets/readme/02-problem-solution.svg" alt="Problem: 275 L/day fixed habit vs Solution: 11 min spoken daily valve time" width="100%" />
 
@@ -23,7 +37,7 @@
 
 ## Game & Prototype
 
-Two views sharing one engine ([`src/science/irrigationModel.js`](./src/science/irrigationModel.js)) — **no paid backend, offline PWA, zero music**:
+Two views sharing one engine ([`src/science/irrigationModel.js`](./src/science/irrigationModel.js)) — **no paid backend, offline-capable PWA**:
 
 - **`/app` (Mobile Farmer PWA):** Phone GPS · 10L bucket timer · camera salt-pen scan with sun-glare check · 5-language voice (`EN, AR, UR, HI, BN`).
 - **`/sim` (2-Level Farm Game):** Play **Level 1** (`275 L/day` habit), then **Level 2** (floating SAQI 55 phone widget + 10-second bubbler test), then see the 1-year data.
@@ -93,7 +107,7 @@ Saqi-55/
 ├── src/
 │   ├── main.js                 # Route switch (/sim, /app) & SFX mute
 │   ├── science/                # irrigationModel.js, weatherService.js, penOcr.js
-│   ├── audio/                  # soundEffects.js (no music), voiceGuide.js
+│   ├── audio/                  # soundEffects.js, voiceGuide.js
 │   ├── app/                    # Farmer Mobile PWA tabs (Setup, Salt, Today)
 │   └── game/                   # 2D Canvas art, particles, widget & results
 ├── scripts/                    # dev-server.mjs & verify-build.mjs

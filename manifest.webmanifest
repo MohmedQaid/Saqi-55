@@ -1,0 +1,25 @@
+{
+  "name": "SAQI 55 (ساقي 55) — Smart Date Palm Watering",
+  "short_name": "SAQI 55",
+  "description": "Saving groundwater on UAE date farms using a 50 AED salt meter, Open-Meteo ET0 weather, and zero-cost 5-language voice guides.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6EE",
+  "theme_color": "#184D4E",
+  "icons": [
+    {
+      "src": "/assets/icons/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/saqi-symbol.png",
+      "sizes": "281x281",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

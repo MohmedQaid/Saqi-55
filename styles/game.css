@@ -1,0 +1,544 @@
+/* ==========================================================================
+   SAQI 55 — Zero-Scroll Single-Viewport Game & Floating Mobile Phone Widget
+   ========================================================================== */
+
+.sim-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 12px 10px;
+  height: calc(100dvh - 58px);
+  min-height: 450px;
+  max-height: 820px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-page.results-mode {
+  height: auto;
+  max-height: none;
+  padding-bottom: 28px;
+}
+
+/* Full-Height Canvas Viewport Card (Zero Vertical Scroll!) */
+.farm-viewport-card {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #FCF9F2;
+  border: var(--border-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-tactile);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Clean Minimal Top HUD Bar */
+.farm-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface-card);
+  border-bottom: var(--border-ink);
+  flex-shrink: 0;
+}
+
+.level-tag-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.level-switch-pill {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--ink-primary);
+  background: var(--bg-parchment);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--ink-secondary);
+}
+
+.level-switch-pill.active {
+  background: var(--ink-primary);
+  color: #FFFFFF;
+}
+
+.level-switch-pill.done {
+  background: var(--surface-mint);
+  color: var(--emerald-hover);
+}
+
+.hud-key-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.key-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-parchment);
+  border: 1.5px solid var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.key-stat-pill.good {
+  background: var(--surface-mint);
+  color: var(--emerald-hover);
+}
+
+.key-stat-pill.danger {
+  background: var(--surface-crimson);
+  color: var(--crimson-alert);
+  border-color: var(--crimson-alert);
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 290px;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   Floating In-Scene SAQI 55 Smartphone Widget (Level 2)
+   All steps (Locate, Pipe Flow, Salt Pen Confirm, Daily Valve Voice) live
+   together inside ONE compact phone screen — zero bottom tab, zero scroll!
+   ========================================================================== */
+
+.mobile-widget-host {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 248px;
+  z-index: 22;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.phone-widget {
+  background: #FAF8F2;
+  border: 2.5px solid #14281D;
+  border-radius: 22px;
+  box-shadow: 0 6px 0 #14281D, 0 10px 24px rgba(20, 40, 29, 0.16);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-widget-bezel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 11px;
+  background: #184D4E;
+  color: #FAF6EE;
+  border-bottom: 2px solid #14281D;
+}
+
+.phone-widget-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: -0.01em;
+}
+
+.phone-widget-brand img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.phone-minimize-btn {
+  border: 1.5px solid rgba(250, 246, 238, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FAF6EE;
+  border-radius: 99px;
+  padding: 1px 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.phone-widget-screen {
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Unified Widget Modules */
+.mw-section {
+  background: #FFFFFF;
+  border: 1.5px solid rgba(20, 40, 29, 0.25);
+  border-radius: 12px;
+  padding: 7px 9px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mw-section.active-step {
+  border: 2px solid var(--emerald);
+  box-shadow: 0 2px 0 #14281D;
+}
+
+.mw-section.done-step {
+  background: var(--surface-mint);
+  border-color: #14281D;
+}
+
+.mw-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mw-label {
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mw-val {
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--emerald-hover);
+}
+
+/* Compact Simulated Map inside Phone Widget */
+.mw-mini-map {
+  margin-top: 6px;
+  height: 54px;
+  border-radius: 9px;
+  border: 1.5px solid #14281D;
+  background:
+    radial-gradient(circle at 38% 50%, rgba(11, 107, 67, 0.14) 0%, transparent 55%),
+    linear-gradient(0deg, rgba(20, 40, 29, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 40, 29, 0.06) 1px, transparent 1px),
+    #F5EEDC;
+  background-size: 100% 100%, 16px 16px, 16px 16px, 100% 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+}
+
+.mw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 12px;
+  min-height: 30px;
+  border-radius: 99px;
+  border: 1.8px solid #14281D;
+  background: var(--emerald);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.76rem;
+  box-shadow: 0 2px 0 #14281D;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mw-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.mw-btn.secondary {
+  background: #FFFFFF;
+  color: #14281D;
+}
+
+/* Salt Pen LCD inline readout inside Phone Widget */
+.mw-lcd-strip {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #BCCAA8;
+  border: 1.5px solid #14281D;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Main Valve Command Display at bottom of Phone Widget */
+.mw-command-card {
+  background: var(--surface-mint);
+  border: 2px solid #14281D;
+  border-radius: 13px;
+  padding: 8px 9px;
+  text-align: center;
+  transition: opacity 0.2s ease;
+}
+
+.mw-command-card.locked {
+  background: #F1ECE0;
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.mw-minutes-num {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--emerald);
+  line-height: 1.05;
+}
+
+.mw-lang-row {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin: 6px 0;
+}
+
+.mw-lang-chip {
+  padding: 2px 6px;
+  border-radius: 99px;
+  border: 1.2px solid #14281D;
+  background: #FFFFFF;
+  font-size: 0.66rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mw-lang-chip.active {
+  background: #14281D;
+  color: #FFFFFF;
+}
+
+@media (max-width: 560px) {
+  .mobile-widget-host {
+    top: 8px;
+    right: 8px;
+    width: 214px;
+  }
+  .mw-minutes-num {
+    font-size: 1.55rem;
+  }
+}
+
+/* Floating In-World Contextual Action Button */
+.world-action-anchor {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 15;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: left 0.12s ease-out, top 0.12s ease-out;
+}
+
+.world-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid #14281D;
+  background: var(--emerald);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: -0.01em;
+  box-shadow: 0 3px 0 #14281D;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.world-action-btn.warn-habit {
+  background: var(--amber-warn);
+}
+
+.world-action-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #14281D;
+}
+
+.world-pointer-caret {
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid #14281D;
+  animation: gentleBob 1.4s ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Minimal Action Footer below Canvas */
+.farm-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  background: var(--surface-card);
+  border-top: var(--border-ink);
+  flex-shrink: 0;
+}
+
+.footer-prompt {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.walk-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.walk-btn {
+  min-width: 38px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: var(--border-ink);
+  background: var(--bg-parchment);
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.walk-btn:active {
+  background: var(--surface-mint);
+}
+
+/* Final Numbers Reveal Screen */
+.results-showcase {
+  max-width: 960px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.results-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.hero-kpi-three {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .hero-kpi-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.hero-kpi-card {
+  background: var(--surface-card);
+  border: var(--border-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-tactile);
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.hero-kpi-big {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--emerald);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.hero-kpi-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.hero-kpi-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.compare-two-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .compare-two-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.outcome-visual-card {
+  border: var(--border-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-tactile);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.outcome-visual-card.bad {
+  background: #FFF6F6;
+}
+
+.outcome-visual-card.good {
+  background: #F2FAF5;
+}
+
+.chart-canvas-box {
+  width: 100%;
+  height: 205px;
+  position: relative;
+}
+
+.chart-canvas-box canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -1,0 +1,28 @@
+{
+  "name": "saqi-55",
+  "version": "1.0.0",
+  "description": "SAQI 55 (ساقي 55): Smart Date Palm Watering Made Simple — Mobile Farmer PWA & 2D UAE Palm Farm Simulation",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/dev-server.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "build": "node scripts/verify-build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MohmedQaid/Saqi-55.git"
+  },
+  "keywords": [
+    "uae",
+    "abu-dhabi",
+    "al-dhafra",
+    "date-palm",
+    "groundwater",
+    "salinity",
+    "irrigation",
+    "pwa",
+    "simulation"
+  ],
+  "license": "MIT"
+}

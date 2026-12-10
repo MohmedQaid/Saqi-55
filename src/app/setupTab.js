@@ -1,7 +1,3 @@
-/**
- * SAQI 55 — Farmer App Setup Tab (Clean, Low-Word-Count, Real GPS & Bucket Timer)
- */
-
 import { calculateBubblerFlowLpm } from '../science/irrigationModel.js';
 import { WORKER_LANGUAGES } from '../audio/voiceGuide.js';
 import { sfx } from '../audio/soundEffects.js';
@@ -24,7 +20,6 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
     <section class="ed-card">
       <h2 style="margin:0 0 4px; font-size:1.15rem; font-weight:800;">Farm Setup</h2>
 
-      <!-- 1. Location -->
       <div class="field-group">
         <div class="field-label">
           <span>Farm Location</span>
@@ -49,7 +44,6 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
         </div>
       </div>
 
-      <!-- 2. 10L Bucket Speed -->
       <div class="field-group">
         <div class="field-label">
           <span>10-Liter Bucket Fill Time</span>
@@ -67,7 +61,6 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
         </div>
       </div>
 
-      <!-- 3. Palm Age -->
       <div class="field-group">
         <div class="field-label"><span>Palm Stage</span></div>
         <div class="seg-toggle">
@@ -80,7 +73,6 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
         </div>
       </div>
 
-      <!-- 4. Sweet Water -->
       <div class="field-group">
         <div class="field-label"><span>Sweet Water Tank</span></div>
         <div class="seg-toggle">
@@ -93,7 +85,6 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
         </div>
       </div>
 
-      <!-- 5. Worker Language -->
       <div class="field-group">
         <div class="field-label"><span>Voice Language</span></div>
         <div class="lang-pills" style="margin-bottom:0;">

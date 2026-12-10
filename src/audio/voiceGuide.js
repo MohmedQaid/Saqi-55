@@ -1,9 +1,3 @@
-/**
- * SAQI 55 — Zero-Cost Multi-Language Stitched Voice Guide
- * Languages supported: Arabic (ar), English (en), Urdu (ur), Hindi (hi), Bengali (bn).
- * Stitches [Action Prefix] + [Valve Minutes] + [Unit Suffix] in the browser at 0 AED/day.
- */
-
 import { sfx } from './soundEffects.js';
 
 export const WORKER_LANGUAGES = Object.freeze([
@@ -43,8 +37,7 @@ export const WORKER_LANGUAGES = Object.freeze([
       prefix: 'آج ہر کھجور سیکشن کا والو',
       number: `${mins}`,
       suffix: 'منٹ کے لیے کھولیں۔',
-      // Exact Urdu phrasing rendered in Devanagari so devices with hi-IN TTS (e.g. iOS/macOS)
-      // speak authentic Urdu words aloud when ur-PK voice pack is absent!
+      // Devanagari transliteration of the Urdu phrase for devices that only ship hi-IN TTS
       fallbackDevanagari: [
         'आज हर खजूर सेक्शन का वाल्व',
         `${mins}`,
@@ -118,16 +111,10 @@ export function stopVoiceCommand() {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
-    } catch {
-      // ignore
-    }
+    } catch {}
   }
 }
 
-/**
- * Play stitched voice instruction [Prefix] -> [Number] -> [Suffix],
- * firing onSegmentChange(0 | 1 | 2 | 'done') for synchronized visual highlighting.
- */
 export async function speakValveCommand({
   langCode = 'en',
   minutes = 11,
@@ -137,7 +124,6 @@ export async function speakValveCommand({
   const token = { aborted: false };
   activeAbort = token;
 
-  // Tactile non-musical attention pip before voice command
   sfx.playMeterBeep();
 
   const cmd = formatVoiceCommandText(langCode, minutes);
@@ -165,7 +151,6 @@ export async function speakValveCommand({
     chosenVoice = pickBestVoice(voices, cmd.bcp47);
     if (chosenVoice) {
       chosenLangTag = chosenVoice.lang;
-      // If Urdu resolved to a Hindi OS voice pack, feed Devanagari script of the exact Urdu words
       if (
         cmd.code === 'ur' &&
         chosenVoice.lang.toLowerCase().startsWith('hi') &&
@@ -194,11 +179,11 @@ export async function speakValveCommand({
           const utter = new SpeechSynthesisUtterance(spokenParts[idx]);
           utter.lang = chosenLangTag;
           if (chosenVoice) utter.voice = chosenVoice;
-          utter.rate = idx === 1 ? 0.88 : 0.94; // Slight emphasis & clarity on the valve-minute number
+          utter.rate = idx === 1 ? 0.88 : 0.94;
           utter.pitch = 1.0;
           utter.onend = finish;
           utter.onerror = finish;
-          // Safety timeout in case mobile browser pauses onend callback
+          // Fallback timer for mobile browsers that drop SpeechSynthesis onend
           setTimeout(finish, idx === 1 ? 1400 : 2800);
           synth.speak(utter);
         } catch {

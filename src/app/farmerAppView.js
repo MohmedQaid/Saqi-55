@@ -1,9 +1,3 @@
-/**
- * SAQI 55 — Real-World Farmer Mobile PWA (/app)
- * Ultra-simple 3-step farmer interface backed by full live Open-Meteo ET0,
- * GPS, 10L bucket calibration, camera Shade Check OCR, and 5-language voice.
- */
-
 import {
   MODEL_CONSTANTS,
   calculateBubblerFlowLpm,
@@ -53,9 +47,7 @@ function savePersistedState(state) {
       APP_STATE_KEY,
       JSON.stringify({ ...state, weatherLoading: false })
     );
-  } catch {
-    // ignore
-  }
+  } catch {}
 }
 
 export function mountFarmerApp(container) {

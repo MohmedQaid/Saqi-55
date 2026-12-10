@@ -1,7 +1,3 @@
-/**
- * SAQI 55 — Daily Valve Time Card (Ultra-Simple, High-Contrast, Zero Extra Math Clutter)
- */
-
 import {
   WORKER_LANGUAGES,
   formatVoiceCommandText,

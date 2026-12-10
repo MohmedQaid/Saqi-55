@@ -1,10 +1,3 @@
-/**
- * SAQI 55 — Procedural Desert & Irrigation Sound Effects (Web Audio API)
- * STRICTLY NO MUSIC: Zero melodies, zero background loops, zero musical chords.
- * Only authentic physical/environmental sound effects (sand footsteps, desert breeze,
- * metallic hand valve turn, water bubblers, 10L bucket water fill, salt pen pip, flow meter tick).
- */
-
 const MUTE_STORAGE_KEY = 'saqi55_sfx_muted_v1';
 
 class SoundEffectsEngine {
@@ -63,9 +56,7 @@ class SoundEffectsEngine {
     this.muted = Boolean(nextMuted);
     try {
       localStorage.setItem(MUTE_STORAGE_KEY, this.muted ? '1' : '0');
-    } catch {
-      // ignore
-    }
+    } catch {}
     if (this.muted) {
       this.stopBubblers();
       this.stopBucketFill();
@@ -81,7 +72,6 @@ class SoundEffectsEngine {
     return this.muted;
   }
 
-  /** Crisp mechanical button click */
   playTap() {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -98,7 +88,6 @@ class SoundEffectsEngine {
     osc.stop(now + 0.038);
   }
 
-  /** Soft dry sand crunch footstep */
   playSandFootstep() {
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
@@ -120,7 +109,6 @@ class SoundEffectsEngine {
     src.start(now, Math.random() * 1.2, 0.11);
   }
 
-  /** Gentle desert breeze gust across sand dunes */
   playDesertWindGust() {
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
@@ -145,13 +133,11 @@ class SoundEffectsEngine {
     src.start(now, Math.random() * 0.5, 1.4);
   }
 
-  /** Metallic hand-valve wheel turn & detent */
   playValveTurn(opening = true) {
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
     const now = ctx.currentTime;
 
-    // Two mechanical wheel turns
     [0, 0.14].forEach((offset, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -175,7 +161,6 @@ class SoundEffectsEngine {
     });
   }
 
-  /** Start continuous pressurized water bubbler sound while section valve is open */
   startBubblers(heavyFlow = false) {
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
@@ -190,7 +175,6 @@ class SoundEffectsEngine {
     filter.frequency.setValueAtTime(heavyFlow ? 780 : 620, ctx.currentTime);
     filter.Q.setValueAtTime(1.8, ctx.currentTime);
 
-    // Subtle LFO modulating water bubbling turbulence (not tonal/musical)
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
     lfo.frequency.setValueAtTime(heavyFlow ? 9.5 : 6.8, ctx.currentTime);
@@ -216,16 +200,10 @@ class SoundEffectsEngine {
       this.bubblerNode.gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
       this.bubblerNode.src.stop(now + 0.2);
       this.bubblerNode.lfo.stop(now + 0.2);
-    } catch {
-      // ignore already stopped
-    }
+    } catch {}
     this.bubblerNode = null;
   }
 
-  /**
-   * 10-Liter plastic bucket filling from bubbler over 10 seconds:
-   * Filtered water stream whose cavity resonance rises naturally as water level fills the bucket.
-   */
   startBucketFill() {
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
@@ -260,7 +238,6 @@ class SoundEffectsEngine {
   updateBucketFillProgress(progress0to1) {
     if (!this.bucketFillNodes || !this.ctx) return;
     const clamped = Math.min(1, Math.max(0, progress0to1));
-    // Rising water column inside bucket shifts resonant splash frequency upward (420 Hz -> 980 Hz)
     this.bucketFillNodes.filter.frequency.setTargetAtTime(
       420 + clamped * 560,
       this.ctx.currentTime,
@@ -275,13 +252,10 @@ class SoundEffectsEngine {
       this.bucketFillNodes.gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.15);
       this.bucketFillNodes.src.stop(now + 0.17);
       this.bucketFillNodes.lfo.stop(now + 0.17);
-    } catch {
-      // ignore
-    }
+    } catch {}
     this.bucketFillNodes = null;
   }
 
-  /** Short digital LCD salinity meter reading lock pip (not musical) */
   playMeterBeep() {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -297,7 +271,6 @@ class SoundEffectsEngine {
     osc.stop(now + 0.075);
   }
 
-  /** Mechanical well flow-meter tick / quota breach ratchet alert */
   playMeterTick(isAlert = false) {
     const ctx = this.ensureContext();
     if (!ctx) return;

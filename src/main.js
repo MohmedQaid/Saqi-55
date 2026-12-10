@@ -1,9 +1,3 @@
-/**
- * SAQI 55 (ساقي 55) — Clean Web Router
- *   /sim (and /) -> 2-Level UAE Date Farm Game & Final Key-Numbers Reveal
- *   /app         -> Real-World Farmer Mobile PWA
- */
-
 import { mountGameExperience } from './game/gameView.js';
 import { mountFarmerApp } from './app/farmerAppView.js';
 import { sfx } from './audio/soundEffects.js';

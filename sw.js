@@ -1,10 +1,4 @@
-/**
- * SAQI 55 — Offline-First Progressive Web App Service Worker
- * Keeps both /app (Farmer PWA) and /sim (2D Al Dhafra Farm Simulator)
- * working reliably in remote desert areas with weak or zero mobile coverage.
- */
-
-const CACHE_NAME = 'saqi55-pwa-v9';
+const CACHE_NAME = 'saqi55-pwa-v10';
 
 const APP_SHELL = [
   '/',

@@ -1,10 +1,3 @@
-/* ==========================================================================
-   SAQI 55 (ساقي 55) — Emirati Oasis Editorial Design System
-   Inspired by crisp UAE fort & palm line-art: warm desert parchment,
-   bold forest-ink outlines (#14281D), Emirati palm emerald (#0B6B43),
-   tactile high-contrast controls, mobile-first layout, non-AI-slop typography.
-   ========================================================================== */
-
 :root {
   --bg-parchment: #FAF6EE;
   --bg-sand-soft: #F2EAD9;
@@ -74,7 +67,6 @@ select {
   font-family: var(--font-mono);
 }
 
-/* Top Navigation Header (Mobile-First) */
 .saqi-topbar {
   position: sticky;
   top: 0;
@@ -127,46 +119,11 @@ select {
   font-size: 0.95rem;
 }
 
-.saqi-brand-sub {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .saqi-nav-controls {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-}
-
-.mode-switch-pill {
-  display: inline-flex;
-  background: var(--bg-sand-soft);
-  border: var(--border-ink);
-  border-radius: var(--radius-pill);
-  padding: 2px;
-}
-
-.mode-switch-btn {
-  border: none;
-  background: transparent;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 0.8rem;
-  cursor: pointer;
-  color: var(--ink-secondary);
-  transition: background 0.15s ease, color 0.15s ease;
-  white-space: nowrap;
-}
-
-.mode-switch-btn.active {
-  background: var(--emerald);
-  color: #FFFFFF;
 }
 
 .sfx-toggle-btn {
@@ -188,7 +145,6 @@ select {
   transform: translateY(1px);
 }
 
-/* Shared Tactile Buttons (Inspired by the reference "Check ->" pill) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -260,7 +216,6 @@ select {
   background: #964909;
 }
 
-/* Editorial Cards & Badges */
 .ed-card {
   background: var(--surface-card);
   border: var(--border-ink);
@@ -302,9 +257,6 @@ select {
 }
 
 @media (max-width: 520px) {
-  .saqi-brand-sub {
-    display: none;
-  }
   .saqi-topbar {
     padding: 8px 10px;
     gap: 6px;
@@ -322,10 +274,6 @@ select {
   }
   .saqi-nav-controls {
     gap: 5px;
-  }
-  .mode-switch-btn {
-    padding: 5px 8px;
-    font-size: 0.72rem;
   }
   .sfx-toggle-btn {
     height: 32px;

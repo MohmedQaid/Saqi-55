@@ -1,7 +1,3 @@
-/**
- * SAQI 55 — Weekly Salt Pen Tab (Clean, Low-Word-Count, Real Camera & Unit Guard)
- */
-
 import { normalizeSalinityReading } from '../science/irrigationModel.js';
 import { analyzeSaltPenImage, createSamplePenPhotoCanvas } from '../science/penOcr.js';
 import { sfx } from '../audio/soundEffects.js';

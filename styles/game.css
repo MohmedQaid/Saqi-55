@@ -1,7 +1,3 @@
-/* ==========================================================================
-   SAQI 55 — Zero-Scroll Single-Viewport Game & Floating Mobile Phone Widget
-   ========================================================================== */
-
 .sim-page {
   max-width: 1200px;
   margin: 0 auto;
@@ -19,7 +15,6 @@
   padding: 28px 24px 56px;
 }
 
-/* Full-Height Canvas Viewport Card (Zero Vertical Scroll!) */
 .farm-viewport-card {
   position: relative;
   flex: 1 1 auto;
@@ -33,7 +28,6 @@
   flex-direction: column;
 }
 
-/* Clean Minimal Top HUD Bar */
 .farm-hud-bar {
   display: flex;
   align-items: center;
@@ -119,12 +113,6 @@
   height: 100%;
 }
 
-/* ==========================================================================
-   Floating In-Scene SAQI 55 Smartphone Widget (Level 2)
-   All steps (Locate, Pipe Flow, Salt Pen Confirm, Daily Valve Voice) live
-   together inside ONE compact phone screen — zero bottom tab, zero scroll!
-   ========================================================================== */
-
 .mobile-widget-host {
   position: absolute;
   top: 10px;
@@ -188,7 +176,6 @@
   gap: 7px;
 }
 
-/* Unified Widget Modules */
 .mw-section {
   background: #FFFFFF;
   border: 1.5px solid rgba(20, 40, 29, 0.25);
@@ -229,7 +216,6 @@
   color: var(--emerald-hover);
 }
 
-/* Compact Simulated Map inside Phone Widget */
 .mw-mini-map {
   margin-top: 6px;
   height: 54px;
@@ -275,7 +261,6 @@
   color: #14281D;
 }
 
-/* Salt Pen LCD inline readout inside Phone Widget */
 .mw-lcd-strip {
   margin-top: 5px;
   padding: 5px 8px;
@@ -288,7 +273,6 @@
   gap: 6px;
 }
 
-/* Main Valve Command Display at bottom of Phone Widget */
 .mw-command-card {
   background: var(--surface-mint);
   border: 2px solid #14281D;
@@ -344,7 +328,6 @@
   }
 }
 
-/* Floating In-World Contextual Action Button */
 .world-action-anchor {
   position: absolute;
   transform: translate(-50%, -100%);
@@ -398,7 +381,6 @@
   50% { transform: translateY(-4px); }
 }
 
-/* Minimal Action Footer below Canvas */
 .farm-footer-bar {
   display: flex;
   align-items: center;
@@ -439,7 +421,6 @@
   background: var(--surface-mint);
 }
 
-/* Final Numbers Reveal Screen — Spacious Editorial Breathing Room */
 .results-showcase {
   max-width: 980px;
   margin: 0 auto;

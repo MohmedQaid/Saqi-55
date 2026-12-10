@@ -1,7 +1,3 @@
-/* ==========================================================================
-   SAQI 55 — Real-World Farmer Mobile PWA (/app) Styles
-   ========================================================================== */
-
 .pwa-shell {
   max-width: 540px;
   margin: 0 auto;
@@ -53,7 +49,6 @@
   box-shadow: var(--shadow-tactile-sm);
 }
 
-/* Daily Valve Command Hero Card */
 .command-hero {
   background: var(--surface-card);
   border: var(--border-ink);
@@ -129,7 +124,6 @@
   white-space: nowrap;
 }
 
-/* Language & Stitched Voice Box */
 .voice-box {
   margin: 14px 0 4px;
   padding: 14px;
@@ -193,13 +187,6 @@
   color: var(--ink-primary);
 }
 
-.stitched-phonetic {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-  margin-top: 4px;
-}
-
-/* Safety Alert Banners */
 .safety-banner {
   padding: 14px 16px;
   border-radius: var(--radius-md);
@@ -225,7 +212,6 @@
   gap: 6px;
 }
 
-/* Form Groups in Setup & Salt Check */
 .field-group {
   display: flex;
   flex-direction: column;
@@ -314,7 +300,6 @@
   box-shadow: var(--shadow-tactile-sm);
 }
 
-/* Stopwatch widget */
 .stopwatch-box {
   display: flex;
   align-items: center;
@@ -331,7 +316,6 @@
   font-weight: 800;
 }
 
-/* Camera & OCR Frame */
 .ocr-preview-frame {
   position: relative;
   border: var(--border-ink);
@@ -356,32 +340,4 @@
   accent-color: var(--emerald);
   height: 28px;
   cursor: pointer;
-}
-
-.science-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.science-stat {
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-parchment);
-  border: 1.5px solid var(--ink-primary);
-  text-align: center;
-}
-
-.science-stat-val {
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--emerald);
-}
-
-.science-stat-lbl {
-  font-size: 0.71rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-  margin-top: 2px;
 }

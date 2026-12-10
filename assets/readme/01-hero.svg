@@ -29,15 +29,11 @@
       .ripple { transform-origin: 480px 124px; animation: pulseRipple 3.6s ease-in-out infinite; }
     </style>
   </defs>
-
-  <!-- Tactile offset card shadow -->
-  <rect x="10" y="12" width="944" height="344" rx="28" fill="#14281D"/>
-  <!-- Custom Desert Parchment Background -->
-  <rect x="6" y="6" width="944" height="344" rx="28" fill="#FAF6EE" stroke="#14281D" stroke-width="3"/>
+<rect x="10" y="12" width="944" height="344" rx="28" fill="#14281D"/>
+<rect x="6" y="6" width="944" height="344" rx="28" fill="#FAF6EE" stroke="#14281D" stroke-width="3"/>
 
   <g clip-path="url(#heroClip)">
-    <!-- Floating Golden Desert Sand & Oasis Particles -->
-    <circle class="pA" cx="110" cy="78" r="4" fill="#D4AF72"/>
+<circle class="pA" cx="110" cy="78" r="4" fill="#D4AF72"/>
     <circle class="pB" cx="215" cy="148" r="3" fill="#0B6B43"/>
     <circle class="pA" cx="165" cy="242" r="3.5" fill="#C89B54"/>
     <circle class="pB" cx="320" cy="64" r="2.8" fill="#D4AF72"/>
@@ -45,21 +41,15 @@
     <circle class="pB" cx="785" cy="92" r="4.2" fill="#D4AF72"/>
     <circle class="pA" cx="845" cy="186" r="3" fill="#184D4E"/>
     <circle class="pB" cx="735" cy="235" r="3.5" fill="#C89B54"/>
-
-    <!-- Animated Wiggly Dune & Water Waves at Bottom (Clear above bottom caption) -->
-    <g class="wave2">
+<g class="wave2">
       <path d="M-40 308 Q 110 294, 260 308 T 560 308 T 860 308 T 1160 308 L 1160 360 L -40 360 Z" fill="#EFE2C6"/>
     </g>
     <g class="wave1">
       <path d="M-20 306 Q 130 292, 280 306 T 580 306 T 880 306 T 1180 306" fill="none" stroke="#184D4E" stroke-width="2" stroke-opacity="0.32"/>
     </g>
   </g>
-
-  <!-- Re-stroke crisp outer frame -->
-  <rect x="6" y="6" width="944" height="344" rx="28" fill="none" stroke="#14281D" stroke-width="3"/>
-
-  <!-- Centered SAQI 55 Emblem with Breathing Room -->
-  <g transform="translate(480, 86)" fill="none" stroke="#184D4E" stroke-linecap="round">
+<rect x="6" y="6" width="944" height="344" rx="28" fill="none" stroke="#14281D" stroke-width="3"/>
+<g transform="translate(480, 86)" fill="none" stroke="#184D4E" stroke-linecap="round">
     <line x1="0" y1="30" x2="0" y2="-40" stroke-width="7.5"/>
     <line x1="-4" y1="-14" x2="-27" y2="-33" stroke-width="7"/>
     <line x1="-4" y1="2" x2="-31" y2="-16" stroke-width="7"/>
@@ -72,17 +62,13 @@
     <ellipse cx="480" cy="118" rx="34" ry="7.5" stroke-width="2.4"/>
     <ellipse cx="480" cy="118" rx="19" ry="4.2" stroke-width="2.2"/>
   </g>
-
-  <!-- Spacious Title & Minimal 8-Word Hook -->
-  <text x="480" y="176" text-anchor="middle" class="sans" font-size="40" font-weight="800" fill="#14281D" letter-spacing="-0.8">
+<text x="480" y="176" text-anchor="middle" class="sans" font-size="40" font-weight="800" fill="#14281D" letter-spacing="-0.8">
     SAQI 55
   </text>
   <text x="480" y="208" text-anchor="middle" class="sans" font-size="17" font-weight="600" fill="#354C3F">
     Daily date-palm valve minutes for salty UAE wells
   </text>
-
-  <!-- 3 Generously Padded Stat Pills -->
-  <g class="mono" font-size="13" font-weight="700">
+<g class="mono" font-size="13" font-weight="700">
     <rect x="172" y="238" width="188" height="42" rx="21" fill="#0B6B43" stroke="#14281D" stroke-width="2.2"/>
     <text x="266" y="264" text-anchor="middle" fill="#FFFFFF">50 AED Salt Pen</text>
 

@@ -9,12 +9,8 @@
       .flowLine { stroke-dasharray: 7 7; animation: dashFlow 1.6s linear infinite; }
     </style>
   </defs>
-
-  <!-- Outer Parchment Canvas -->
-  <rect x="6" y="6" width="948" height="338" rx="26" fill="#FAF6EE" stroke="#14281D" stroke-width="2.5"/>
-
-  <!-- Left Card: THE PROBLEM (Generous 42px outer margin & 36px inner padding) -->
-  <rect x="44" y="42" width="402" height="266" rx="22" fill="#FFF6F6" stroke="#14281D" stroke-width="2.2"/>
+<rect x="6" y="6" width="948" height="338" rx="26" fill="#FAF6EE" stroke="#14281D" stroke-width="2.5"/>
+<rect x="44" y="42" width="402" height="266" rx="22" fill="#FFF6F6" stroke="#14281D" stroke-width="2.2"/>
   <rect x="76" y="70" width="104" height="26" rx="13" fill="#FCE8EA" stroke="#C41E2E" stroke-width="1.6"/>
   <text x="128" y="87" text-anchor="middle" class="sans" font-size="11.5" font-weight="800" fill="#C41E2E">PROBLEM</text>
 
@@ -24,13 +20,9 @@
   <text x="76" y="218" class="sans" font-size="14" font-weight="600" fill="#4A5D52">• Salty roots drink much slower</text>
   <text x="76" y="246" class="sans" font-size="14" font-weight="600" fill="#4A5D52">• Half the pumped water is wasted</text>
   <text x="76" y="274" class="sans" font-size="14" font-weight="600" fill="#4A5D52">• Breaks annual well limit &amp; salts soil</text>
-
-  <!-- Animated Wiggly Connector between Problem & Solution -->
-  <path class="flowLine" d="M 454 175 Q 480 160, 506 175" fill="none" stroke="#184D4E" stroke-width="3" stroke-linecap="round"/>
+<path class="flowLine" d="M 454 175 Q 480 160, 506 175" fill="none" stroke="#184D4E" stroke-width="3" stroke-linecap="round"/>
   <polygon points="508,175 499,169 499,181" fill="#184D4E"/>
-
-  <!-- Right Card: THE SOLUTION -->
-  <rect x="514" y="42" width="402" height="266" rx="22" fill="#F1FAF4" stroke="#14281D" stroke-width="2.2"/>
+<rect x="514" y="42" width="402" height="266" rx="22" fill="#F1FAF4" stroke="#14281D" stroke-width="2.2"/>
   <rect x="546" y="70" width="108" height="26" rx="13" fill="#E2F0E9" stroke="#0B6B43" stroke-width="1.6"/>
   <text x="600" y="87" text-anchor="middle" class="sans" font-size="11.5" font-weight="800" fill="#0B6B43">SOLUTION</text>
 

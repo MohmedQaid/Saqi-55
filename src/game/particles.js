@@ -1,11 +1,3 @@
-/**
- * SAQI 55 — Desert & Irrigation Particle System (60fps Canvas)
- * - Wind-blown Al Dhafra desert sand motes
- * - Pressurized water bubbler droplets & concentric sand-basin ripples
- * - 10-Liter calibration bucket splash & stream particles
- * - Evaporative white salt crystals precipitating in overwatered Level 1 basins
- */
-
 export class FarmParticleSystem {
   constructor() {
     this.sandMotes = [];
@@ -107,7 +99,6 @@ export class FarmParticleSystem {
       this.initSandMotes(width, height);
     }
 
-    // 1. Desert wind sand motes
     for (const m of this.sandMotes) {
       m.phase += dt * 2.4;
       m.x += m.vx * windFactor * dt;
@@ -118,19 +109,17 @@ export class FarmParticleSystem {
       }
     }
 
-    // 2. Water droplets
     for (let i = this.waterDrops.length - 1; i >= 0; i--) {
       const d = this.waterDrops[i];
       d.x += d.vx * dt;
       d.y += d.vy * dt;
-      d.vy += 170 * dt; // gravity
+      d.vy += 170 * dt;
       d.life -= dt;
       if (d.y >= d.floorY || d.life <= 0) {
         this.waterDrops.splice(i, 1);
       }
     }
 
-    // 3. Basin water ripples
     for (let i = this.ripples.length - 1; i >= 0; i--) {
       const r = this.ripples[i];
       r.rx += 26 * dt;
@@ -140,7 +129,6 @@ export class FarmParticleSystem {
       }
     }
 
-    // 4. Footstep sand dust
     for (let i = this.footDust.length - 1; i >= 0; i--) {
       const f = this.footDust[i];
       f.x += f.vx * dt;
@@ -149,7 +137,6 @@ export class FarmParticleSystem {
       if (f.life <= 0) this.footDust.splice(i, 1);
     }
 
-    // 5. Salt precipitation crystals
     for (let i = this.saltCrystals.length - 1; i >= 0; i--) {
       const s = this.saltCrystals[i];
       s.y += s.vy * dt;
@@ -159,7 +146,6 @@ export class FarmParticleSystem {
   }
 
   draw(ctx) {
-    // Footstep dust
     for (const f of this.footDust) {
       const a = Math.max(0, f.life / f.maxLife) * 0.45;
       ctx.fillStyle = `rgba(194, 162, 108, ${a})`;
@@ -168,7 +154,6 @@ export class FarmParticleSystem {
       ctx.fill();
     }
 
-    // Ripples inside basins
     for (const r of this.ripples) {
       ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, r.alpha)})`;
       ctx.lineWidth = 1.4;
@@ -177,7 +162,6 @@ export class FarmParticleSystem {
       ctx.stroke();
     }
 
-    // Water droplets
     ctx.fillStyle = '#2589C7';
     for (const d of this.waterDrops) {
       ctx.beginPath();
@@ -185,7 +169,6 @@ export class FarmParticleSystem {
       ctx.fill();
     }
 
-    // Salt crystal sparkles (Level 1 overwatering)
     for (const s of this.saltCrystals) {
       const a = Math.max(0, s.life / s.maxLife);
       ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.9})`;
@@ -195,7 +178,6 @@ export class FarmParticleSystem {
       ctx.strokeRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
     }
 
-    // Wind-drifted desert sand motes
     for (const m of this.sandMotes) {
       ctx.fillStyle = `rgba(186, 148, 86, ${m.alpha})`;
       ctx.beginPath();

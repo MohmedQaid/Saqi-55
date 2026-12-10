@@ -1,14 +1,3 @@
-/**
- * SAQI 55 — Detailed UAE-Themed Editorial 2D Vector Canvas Artwork
- *
- * Crafted with crisp #14281D ink linework, layered Liwa/Al Dhafra desert dunes,
- * sculpted Emirati heritage watchtower fort & courtyard walls with waving UAE flag,
- * richly detailed Date Palms (imbricated diamond bark scales, double-layered pinnate
- * frond crowns, hanging date clusters, cast shadows), 3D-shaded earthen sand basins,
- * authentic mushroom-cap agricultural water bubblers (فوارات), flanged wellhead manifold
- * & bolted gate valve (محبس), and a clean nationality-agnostic desert farm worker.
- */
-
 const INK = '#14281D';
 
 function lerpColor(hexA, hexB, t) {
@@ -21,14 +10,9 @@ function lerpColor(hexA, hexB, t) {
   return `rgb(${r}, ${g}, ${bl})`;
 }
 
-/**
- * Draw layered UAE desert atmosphere, sculpted Al Dhafra sand dunes, heritage fort with UAE flag,
- * background oasis palm silhouettes, farm perimeter wall, and textured sandy farm floor.
- */
 export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   const heatRatio = Math.min(1, Math.max(0, (et0 - 3.2) / 8.0));
 
-  // 1. Warm desert parchment sky gradient
   const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.56);
   skyGrad.addColorStop(0, lerpColor('#FCF9F2', '#FBF2E1', heatRatio));
   skyGrad.addColorStop(0.65, lerpColor('#F7EFE0', '#F5E4C3', heatRatio));
@@ -36,7 +20,6 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Desert Sun with subtle outer halo ring
   const sunX = w * 0.13;
   const sunY = h * 0.16;
   const sunR = 18 + heatRatio * 5;
@@ -54,7 +37,6 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.fill();
   ctx.stroke();
 
-  // Summer heat shimmer waves above dunes
   if (heatRatio > 0.4) {
     ctx.strokeStyle = `rgba(205, 146, 62, ${(heatRatio - 0.4) * 0.34})`;
     ctx.lineWidth = 1.4;
@@ -71,13 +53,11 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   }
   ctx.restore();
 
-  // 3. Outlined editorial clouds + distant soaring desert falcons
   drawEditorialCloud(ctx, ((w * 0.27 + time * 4.2) % (w + 140)) - 70, h * 0.14, 0.9);
   drawEditorialCloud(ctx, ((w * 0.82 + time * 2.8) % (w + 140)) - 70, h * 0.16, 1.05);
   drawDistantFalcon(ctx, w * 0.46 + Math.sin(time * 0.4) * 18, h * 0.18, 0.8, time);
   drawDistantFalcon(ctx, w * 0.49 + Math.sin(time * 0.4) * 18, h * 0.205, 0.58, time + 0.8);
 
-  // 4. Far Liwa / Al Dhafra Sand Dune Ridge (with sunlit & leeward shadow facets)
   const farDuneY = h * 0.45;
   ctx.save();
   ctx.fillStyle = '#E7CFA3';
@@ -94,7 +74,6 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.fill();
   ctx.stroke();
 
-  // Leeward dune shadow slip-face
   ctx.fillStyle = 'rgba(181, 137, 74, 0.26)';
   ctx.beginPath();
   ctx.moveTo(w * 0.18, farDuneY - 8);
@@ -105,8 +84,6 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.fill();
   ctx.restore();
 
-  // 5. Al Dhafra Heritage Fort Complex & Background Oasis Palms framed at w * 0.47
-  // (sits cleanly between Palm #1 and Palm #2, completely clear of the top-right mobile widget!)
   const midDuneY = h * 0.51;
   const fortX = w * 0.47;
   const fortBaseY = midDuneY - 5;
@@ -117,7 +94,6 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
 
   drawAlDhafraFortComplex(ctx, fortX, fortBaseY, time);
 
-  // Midground dune crest
   ctx.fillStyle = '#EFE1C2';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
@@ -131,11 +107,9 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.fill();
   ctx.stroke();
 
-  // 6. Low Traditional Oasis Mudbrick & Arish Boundary Wall along farm horizon
   const farmTopY = h * 0.565;
   drawFarmBoundaryWall(ctx, w, farmTopY);
 
-  // 7. Foreground Farm Sandy Soil Floor with subtle sand ripples & contours
   const sandGrad = ctx.createLinearGradient(0, farmTopY, 0, h);
   sandGrad.addColorStop(0, '#ECDCB9');
   sandGrad.addColorStop(0.55, '#E4CFA4');
@@ -150,7 +124,6 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.lineTo(w, farmTopY);
   ctx.stroke();
 
-  // Subtle wind-rippled sand lines & desert grass tufts on farm floor
   ctx.save();
   ctx.strokeStyle = 'rgba(155, 118, 64, 0.28)';
   ctx.lineWidth = 1.4;
@@ -172,7 +145,6 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
     ctx.stroke();
   }
 
-  // Crisp editorial desert grass tufts ('//') & subtle sandstone pebbles on farm floor
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.6;
   for (const [gx, gy] of [
@@ -224,7 +196,6 @@ function drawEditorialCloud(ctx, x, y, scale = 1) {
   ctx.fill();
   ctx.stroke();
 
-  // Soft underside cloud shadow accent
   ctx.strokeStyle = 'rgba(20, 40, 29, 0.14)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -262,7 +233,6 @@ function drawFarmBoundaryWall(ctx, w, y) {
   ctx.lineTo(w, y - wallH);
   ctx.stroke();
 
-  // Periodic adobe buttress pillars along farm wall
   const step = Math.max(72, w / 11);
   for (let px = 28; px < w; px += step) {
     ctx.fillStyle = '#FAF4E6';
@@ -277,7 +247,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   const towerH = 72;
   const topY = baseY - towerH;
 
-  // Flanking courtyard curtain walls with crenellations
   ctx.fillStyle = '#F7F2E4';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
@@ -302,7 +271,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
     ctx.stroke();
   }
 
-  // Tall flagpole & Waving UAE Flag
   const poleTopY = topY - 32;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
@@ -316,14 +284,12 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   ctx.fill();
   ctx.stroke();
 
-  // Multi-wave UAE Flag
   const flagW = 30;
   const flagH = 17;
   const fy = poleTopY + 3;
   const w1 = Math.sin(time * 3.8) * 1.6;
   const w2 = Math.cos(time * 3.8) * 1.4;
 
-  // Red vertical hoist stripe
   ctx.fillStyle = '#C8102E';
   ctx.fillRect(cx + 1, fy, 7.5, flagH);
 
@@ -353,7 +319,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   ctx.closePath();
   ctx.stroke();
 
-  // Central Tapered Watchtower Body
   ctx.fillStyle = '#FCF9F2';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.2;
@@ -377,7 +342,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   ctx.closePath();
   ctx.fill();
 
-  // Subtle right-side cylindrical shading on tower before final outline stroke
   ctx.save();
   ctx.clip();
   ctx.fillStyle = 'rgba(205, 187, 152, 0.28)';
@@ -385,13 +349,11 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   ctx.restore();
   ctx.stroke();
 
-  // Decorative parapet cornice band + traditional Emirati triangular air vents & rain spouts (مرازيم)
   ctx.beginPath();
   ctx.moveTo(cx - 20.5, topY + 15);
   ctx.lineTo(cx + 20.5, topY + 15);
   ctx.stroke();
 
-  // Wooden rain spouts projecting subtly from tower sides
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(cx - 21, topY + 19);
@@ -400,7 +362,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   ctx.lineTo(cx + 25, topY + 20);
   ctx.stroke();
 
-  // Triangular mudbrick ventilation motif between windows
   ctx.fillStyle = INK;
   for (const [vx, vy] of [
     [cx, topY + 25],
@@ -412,7 +373,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
     ctx.fill();
   }
 
-  // Recessed sage-mint arched windows
   ctx.fillStyle = '#DFECE6';
   for (const wx of [cx - 9.5, cx + 9.5]) {
     ctx.beginPath();
@@ -424,7 +384,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
     ctx.stroke();
   }
 
-  // Arched Fort Double Door (matching reference illustration)
   ctx.fillStyle = '#DFECE6';
   ctx.beginPath();
   ctx.arc(cx, baseY - 13, 7.5, Math.PI, 0);
@@ -439,7 +398,6 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   ctx.lineTo(cx, baseY + 5);
   ctx.stroke();
 
-  // Door ring knockers & masonry ticks
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(cx - 2.5, baseY - 6, 1, 0, Math.PI * 2);
@@ -493,9 +451,6 @@ function drawDistantDetailedPalm(ctx, x, baseY, scale, time) {
   ctx.restore();
 }
 
-/**
- * Draw Detailed Wellhead Assembly + Flanged Gooseneck + Law No. 5 Dial Meter + Bolted Section Hand Valve (محبس).
- */
 export function drawWellValveAndPipeline(
   ctx,
   {
@@ -513,13 +468,11 @@ export function drawWellValveAndPipeline(
 ) {
   ctx.save();
 
-  // Pipe shadow on sand
   ctx.fillStyle = 'rgba(20, 40, 29, 0.10)';
   ctx.beginPath();
   ctx.roundRect(wellX, pipeY + 5, pipeEndX - wellX, 4, 2);
   ctx.fill();
 
-  // Main PVC lateral distribution pipe with cylindrical highlight
   ctx.fillStyle = valveOpen ? '#CAE8F8' : '#EAE4D7';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.2;
@@ -528,14 +481,12 @@ export function drawWellValveAndPipeline(
   ctx.fill();
   ctx.stroke();
 
-  // Pipe coupling collars along the line
   ctx.fillStyle = '#F7F3EA';
   for (let cx = valveX + 46; cx < pipeEndX - 24; cx += 95) {
     ctx.fillRect(cx - 2.5, pipeY - 5.5, 5, 11);
     ctx.strokeRect(cx - 2.5, pipeY - 5.5, 5, 11);
   }
 
-  // Animated water flow pulses when open
   if (valveOpen) {
     ctx.strokeStyle = '#197BB5';
     ctx.lineWidth = 2.4;
@@ -548,10 +499,8 @@ export function drawWellValveAndPipeline(
     ctx.setLineDash([]);
   }
 
-  // 1. Concrete Wellhead Pad + Steel Casing & Flanged Gooseneck
   const breached = cumM3 > quotaM3;
 
-  // Concrete pad on sand
   ctx.fillStyle = '#CFC8B8';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
@@ -560,17 +509,14 @@ export function drawWellValveAndPipeline(
   ctx.fill();
   ctx.stroke();
 
-  // Well vertical casing column
   ctx.fillStyle = '#9DB3B8';
   ctx.fillRect(wellX - 9, pipeY - 26, 18, 38);
   ctx.strokeRect(wellX - 9, pipeY - 26, 18, 38);
 
-  // Flange collar plate
   ctx.fillStyle = '#7E959B';
   ctx.fillRect(wellX - 12, pipeY - 14, 24, 5);
   ctx.strokeRect(wellX - 12, pipeY - 14, 24, 5);
 
-  // Law No. 5 Flow Meter Brass/Steel Housing Dial
   const dialY = pipeY - 41;
   ctx.fillStyle = breached ? '#FCE8EA' : '#FFFFFF';
   ctx.strokeStyle = breached ? '#C41E2E' : INK;
@@ -580,7 +526,6 @@ export function drawWellValveAndPipeline(
   ctx.fill();
   ctx.stroke();
 
-  // Dial tick marks + red legal zone arc
   ctx.strokeStyle = 'rgba(196, 30, 46, 0.45)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -620,7 +565,6 @@ export function drawWellValveAndPipeline(
     ctx.fillText(meterText, meterLabelX, meterLabelY + 1.5);
   }
 
-  // 2. Detailed Flanged Section Gate Valve (محبس)
   if (highlightValve) {
     const pulse = 21 + Math.sin(time * 5) * 3;
     ctx.strokeStyle = 'rgba(11, 107, 67, 0.48)';
@@ -630,7 +574,6 @@ export function drawWellValveAndPipeline(
     ctx.stroke();
   }
 
-  // Flanged cast-iron valve body
   ctx.fillStyle = '#D7CFC0';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
@@ -645,13 +588,11 @@ export function drawWellValveAndPipeline(
   ctx.fill();
   ctx.stroke();
 
-  // Bonnet & brass spindle stem
   ctx.beginPath();
   ctx.moveTo(valveX, pipeY - 6.5);
   ctx.lineTo(valveX, pipeY - 19);
   ctx.stroke();
 
-  // Spoked Handwheel
   ctx.save();
   ctx.translate(valveX, pipeY - 23);
   ctx.rotate(valveAngle);
@@ -705,10 +646,6 @@ function drawWorldLabelPill(ctx, x, y, text) {
   ctx.restore();
 }
 
-/**
- * Draw a Richly Detailed Date Palm (imbricated diamond bark scales, multi-layered pinnate fronds,
- * hanging golden date clusters), Sculpted Earthen Sand Basin, and Mushroom-Cap Water Bubbler (فوارة).
- */
 export function drawHeroDatePalmAndBubbler(
   ctx,
   {
@@ -732,7 +669,6 @@ export function drawHeroDatePalmAndBubbler(
   const bubblerX = x - 18 * scale;
   const nozzleY = basinY - 16 * scale;
 
-  // Cast palm-canopy star frond shadow on desert sand beneath the basin
   ctx.fillStyle = 'rgba(130, 98, 52, 0.15)';
   ctx.beginPath();
   ctx.ellipse(x + 7 * scale, basinY + 4 * scale, rxOuter * 1.18, ryOuter * 1.1, 0, 0, Math.PI * 2);
@@ -751,7 +687,6 @@ export function drawHeroDatePalmAndBubbler(
     ctx.fill();
   }
 
-  // PVC lateral feeder elbow connecting main pipeline to the palm's bubbler
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -759,8 +694,6 @@ export function drawHeroDatePalmAndBubbler(
   ctx.lineTo(bubblerX, basinY + 2);
   ctx.stroke();
 
-  // 1. Sculpted 3D Earthen Sand Basin Ring (حوض الرمل)
-  // Outer bund wall
   const bundGrad = ctx.createLinearGradient(x - rxOuter, basinY - ryOuter, x + rxOuter, basinY + ryOuter);
   bundGrad.addColorStop(0, '#E8CEA0');
   bundGrad.addColorStop(1, '#CCA971');
@@ -772,7 +705,6 @@ export function drawHeroDatePalmAndBubbler(
   ctx.fill();
   ctx.stroke();
 
-  // Inner excavated basin floor
   ctx.fillStyle = '#BC9860';
   ctx.strokeStyle = 'rgba(20, 40, 29, 0.45)';
   ctx.lineWidth = 1.4;
@@ -781,7 +713,6 @@ export function drawHeroDatePalmAndBubbler(
   ctx.fill();
   ctx.stroke();
 
-  // Rippling Water Pool inside sand basin
   const waterPoolAlpha = valveOpen
     ? Math.min(0.86, 0.46 + flowIntensity * 0.25)
     : stressLevel > 0.35
@@ -795,7 +726,6 @@ export function drawHeroDatePalmAndBubbler(
     ctx.ellipse(x, basinY + 1.5 * scale, poolRx, poolRy, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Specular water shimmer crescent
     ctx.strokeStyle = `rgba(255, 255, 255, ${waterPoolAlpha * 0.7})`;
     ctx.lineWidth = 1.3;
     const rippleScale = 0.45 + ((time * 0.8) % 0.45);
@@ -804,7 +734,6 @@ export function drawHeroDatePalmAndBubbler(
     ctx.stroke();
   }
 
-  // White Crystalline Salt Crust accumulation (Level 1 overwatering consequence)
   if (saltCrust > 0.16) {
     const crustAlpha = Math.min(0.96, (saltCrust - 0.14) * 1.18);
     ctx.strokeStyle = `rgba(248, 251, 250, ${crustAlpha})`;
@@ -828,13 +757,11 @@ export function drawHeroDatePalmAndBubbler(
     }
   }
 
-  // 2. Sculpted Diamond-Imbricated Date Palm Trunk (جذع النخلة)
   const trunkH = 104 * scale;
   const crownY = basinY - trunkH;
   const sway = Math.sin(time * 1.45 + x * 0.025) * 2.6 * scale;
   const crownX = x + sway * 0.38;
 
-  // Trunk silhouette with warm sunlit left & shaded right bark gradient
   const trunkGrad = ctx.createLinearGradient(x - 9 * scale, basinY, x + 9 * scale, basinY);
   trunkGrad.addColorStop(0, '#D7B584');
   trunkGrad.addColorStop(0.55, '#C39D69');
@@ -862,7 +789,6 @@ export function drawHeroDatePalmAndBubbler(
   ctx.closePath();
   ctx.fill();
 
-  // Overlapping diamond leaf-base scales (كرب) clipped neatly inside trunk
   ctx.save();
   ctx.clip();
   ctx.strokeStyle = INK;
@@ -873,7 +799,6 @@ export function drawHeroDatePalmAndBubbler(
     const ry = basinY - trunkH * t;
     const rxCenter = x + (crownX - x) * t;
     const halfW = (8.5 - t * 2.8) * scale;
-    // Chevron diamond scale pattern across trunk
     ctx.beginPath();
     ctx.moveTo(rxCenter - halfW - 2, ry + 3 * scale);
     ctx.lineTo(rxCenter - halfW * 0.35, ry - 2.5 * scale);
@@ -882,19 +807,16 @@ export function drawHeroDatePalmAndBubbler(
     ctx.stroke();
   }
   ctx.restore();
-  // Re-stroke crisp outer trunk contour
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.3;
   ctx.stroke();
 
-  // Fibrous crown heart collar (ليف النخلة)
   ctx.fillStyle = '#8C673B';
   ctx.beginPath();
   ctx.ellipse(crownX, crownY + 3 * scale, 6.5 * scale, 4 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // 3. Back-Layer Palm Fronds (deeper shade emerald for lush 3D volume)
   const backGreen = lerpColor('#074F31', '#6E6D33', stressLevel * 0.88);
   const midGreen = lerpColor('#0B6B43', '#88863E', stressLevel * 0.88);
   const brightGreen = lerpColor('#158757', '#9E964B', stressLevel * 0.88);
@@ -921,7 +843,6 @@ export function drawHeroDatePalmAndBubbler(
     });
   }
 
-  // 4. Hanging Golden Date Clusters (عذوق الرطب / التمر) — subtle young spathes early season, full clusters mid-season
   const dateScale = showRipeningDates ? 1.0 : 0.68;
   {
     const dateHue = stressLevel > 0.45 ? '#9B8255' : showRipeningDates ? '#E08A1E' : '#C89B3C';
@@ -973,7 +894,6 @@ export function drawHeroDatePalmAndBubbler(
     }
   }
 
-  // 5. Front-Layer Sunlit Pinnate Palm Fronds (with central rachis & serrated leaflet silhouette)
   const frontFronds = [
     { dx: -56, dy: 16 + droop, cpX: -28, cpY: -14, fill: midGreen },
     { dx: 56, dy: 16 + droop, cpX: 28, cpY: -14, fill: midGreen },
@@ -997,7 +917,6 @@ export function drawHeroDatePalmAndBubbler(
     });
   }
 
-  // 6. Crystal-Clear Standpipe Water Bubbler (فوارة) inside the Sand Basin
   if (highlightBubbler) {
     const ringR = (16 + Math.sin(time * 5.5) * 3) * scale;
     ctx.fillStyle = 'rgba(11, 107, 67, 0.12)';
@@ -1009,7 +928,6 @@ export function drawHeroDatePalmAndBubbler(
     ctx.stroke();
   }
 
-  // White PVC standpipe riser + dark threaded collar
   ctx.fillStyle = '#FFFFFF';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
@@ -1020,7 +938,6 @@ export function drawHeroDatePalmAndBubbler(
   ctx.fillRect(bubblerX - 4 * scale, nozzleY, 8 * scale, 3.2 * scale);
   ctx.strokeRect(bubblerX - 4 * scale, nozzleY, 8 * scale, 3.2 * scale);
 
-  // Authentic dome/mushroom agricultural bubbler diffuser cap
   ctx.fillStyle = '#1B7EB8';
   ctx.beginPath();
   ctx.arc(bubblerX, nozzleY, 6.8 * scale, Math.PI, 0);
@@ -1028,7 +945,6 @@ export function drawHeroDatePalmAndBubbler(
   ctx.fill();
   ctx.stroke();
 
-  // Animated multi-stream pressurized water fountain umbrella gushing into sand basin
   if (valveOpen) {
     const reachOuter = (13 + flowIntensity * 7.5) * scale;
     const reachInner = reachOuter * 0.58;
@@ -1036,7 +952,6 @@ export function drawHeroDatePalmAndBubbler(
 
     ctx.lineCap = 'round';
     for (const dir of [-1, 1]) {
-      // Outer main water stream
       ctx.strokeStyle = '#1B82C2';
       ctx.lineWidth = (2.4 + flowIntensity * 0.7) * scale;
       ctx.beginPath();
@@ -1049,7 +964,6 @@ export function drawHeroDatePalmAndBubbler(
       );
       ctx.stroke();
 
-      // Inner secondary water stream + white aerated highlight
       ctx.strokeStyle = '#6CC2F0';
       ctx.lineWidth = 1.6 * scale;
       ctx.beginPath();
@@ -1063,7 +977,6 @@ export function drawHeroDatePalmAndBubbler(
       ctx.stroke();
     }
 
-    // White aerated foam crown right on bubbler nozzle
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.beginPath();
     ctx.arc(bubblerX, nozzleY - 3 * scale, (3 + Math.sin(time * 18) * 0.8) * scale, 0, Math.PI * 2);
@@ -1084,15 +997,11 @@ export function drawHeroDatePalmAndBubbler(
   };
 }
 
-/**
- * Draw a single pinnate date palm frond with notched leaflet edges & central rachis spine.
- */
 function drawPinnateFrond(ctx, { ox, oy, tipX, tipY, cpX, cpY, fill, scale, withSpine }) {
   ctx.save();
   const dx = tipX - ox;
   const dy = tipY - oy;
   const len = Math.hypot(dx, dy) || 1;
-  // Normal vector perpendicular to frond chord for blade thickness
   const nx = (-dy / len) * 6.8 * scale;
   const ny = (dx / len) * 6.8 * scale;
 
@@ -1101,21 +1010,18 @@ function drawPinnateFrond(ctx, { ox, oy, tipX, tipY, cpX, cpY, fill, scale, with
   ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
 
-  // Scalloped/notched pinnate blade silhouette
   const mid1X = (ox + cpX * 2 + tipX) * 0.25;
   const mid1Y = (oy + cpY * 2 + tipY) * 0.25;
 
   ctx.beginPath();
   ctx.moveTo(ox, oy);
   ctx.quadraticCurveTo(cpX + nx, cpY + ny, tipX, tipY);
-  // Subtle serrated return curve along underside of frond
   ctx.quadraticCurveTo(mid1X - nx * 0.45, mid1Y - ny * 0.45 + 2 * scale, ox, oy);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
   if (withSpine) {
-    // Crisp central frond midrib (الجريد) + fine feathery pinnate leaflet ribs
     ctx.strokeStyle = 'rgba(20, 40, 29, 0.52)';
     ctx.lineWidth = 1.15;
     ctx.beginPath();
@@ -1133,11 +1039,6 @@ function drawPinnateFrond(ctx, { ox, oy, tipX, tipY, cpX, cpY, fill, scale, with
   ctx.restore();
 }
 
-/**
- * Draw the Clean, Appealing, Well-Crafted Nationality-Agnostic Desert Farm Worker
- * (Practical sun-shade cap with neck flap, rolled-sleeve breathable work shirt, loose trousers,
- *  work boots — no Emirati kandura and no Western straw cowboy hat or overalls).
- */
 export function drawFarmWorker(
   ctx,
   {
@@ -1156,7 +1057,6 @@ export function drawFarmWorker(
   const bob = isWalking ? Math.abs(Math.sin(walkPhase)) * 2.4 : 0;
   const stride = isWalking ? Math.sin(walkPhase) * 7.5 : 0;
 
-  // Ground contact shadow
   ctx.fillStyle = 'rgba(20, 40, 29, 0.16)';
   ctx.beginPath();
   ctx.ellipse(0, 2.5, 15, 4.8, 0, 0, Math.PI * 2);
@@ -1166,7 +1066,6 @@ export function drawFarmWorker(
   ctx.scale(facing, 1);
   ctx.translate(0, -bob);
 
-  // Back arm
   const backSwing = isWalking ? stride * 0.55 : -2;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 5.4;
@@ -1182,7 +1081,6 @@ export function drawFarmWorker(
   ctx.lineTo(-6 + backSwing, -23);
   ctx.stroke();
 
-  // Legs (practical loose work trousers + sturdy desert boots)
   for (const [hipX, footX, trouserShade] of [
     [-3.2, -4 - stride, '#2E3C34'],
     [3.2, 4 + stride, '#3D4F45']
@@ -1201,7 +1099,6 @@ export function drawFarmWorker(
     ctx.lineTo(footX, -3);
     ctx.stroke();
 
-    // Sturdy desert work boot
     ctx.fillStyle = '#5C4430';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
@@ -1211,7 +1108,6 @@ export function drawFarmWorker(
     ctx.stroke();
   }
 
-  // Breathable desert work tunic/shirt with collar & utility pocket
   ctx.fillStyle = '#4A7B83';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.2;
@@ -1220,7 +1116,6 @@ export function drawFarmWorker(
   ctx.fill();
   ctx.stroke();
 
-  // Shirt collar notch & chest pocket detail
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -1230,7 +1125,6 @@ export function drawFarmWorker(
   ctx.stroke();
   ctx.strokeRect(2, -33, 4.8, 5);
 
-  // Simple clean head
   ctx.fillStyle = '#C8996F';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.1;
@@ -1239,17 +1133,14 @@ export function drawFarmWorker(
   ctx.fill();
   ctx.stroke();
 
-  // Friendly minimal eye & brow
   ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.arc(3.5, -50.2, 1.35, 0, Math.PI * 2);
   ctx.fill();
 
-  // Practical neutral desert sun cap + neck sun-flap
   ctx.fillStyle = '#EAE0C8';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
-  // Protective neck flap
   ctx.beginPath();
   ctx.moveTo(-7.8, -51);
   ctx.lineTo(-11.2, -41.5);
@@ -1258,7 +1149,6 @@ export function drawFarmWorker(
   ctx.fill();
   ctx.stroke();
 
-  // Cap crown & curved sun visor
   ctx.beginPath();
   ctx.arc(0, -52, 8.1, Math.PI, 0);
   ctx.lineTo(13, -50.5);
@@ -1267,7 +1157,6 @@ export function drawFarmWorker(
   ctx.fill();
   ctx.stroke();
 
-  // Front arm
   const reachOut = measuringProgress !== null || holdingSaltPen;
   const frontHandX = reachOut ? 12 : 4 - (isWalking ? stride * 0.6 : -2);
   const frontHandY = reachOut ? -26 : -23;
@@ -1285,7 +1174,6 @@ export function drawFarmWorker(
   ctx.lineTo(frontHandX, frontHandY);
   ctx.stroke();
 
-  // Hand circle
   ctx.fillStyle = '#C8996F';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.6;
@@ -1294,7 +1182,6 @@ export function drawFarmWorker(
   ctx.fill();
   ctx.stroke();
 
-  // Handheld 50 AED EC Salt Pen with glowing LCD strip
   if (holdingSaltPen) {
     ctx.fillStyle = '#0B6B43';
     ctx.strokeStyle = INK;
@@ -1311,9 +1198,6 @@ export function drawFarmWorker(
   ctx.restore();
 }
 
-/**
- * Draw the 10-Liter Graduated Bucket & Clean 10-Second Countdown Badge right under the Bubbler.
- */
 export function drawTenLiterBucketMeasurement(
   ctx,
   { bubblerX, basinY, nozzleY, progress0to1 }
@@ -1325,7 +1209,6 @@ export function drawTenLiterBucketMeasurement(
   const bh = 24;
   const fillPct = Math.min(1, Math.max(0, progress0to1));
 
-  // Pressurized water stream pouring into bucket
   ctx.strokeStyle = '#1B82C2';
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
@@ -1334,14 +1217,12 @@ export function drawTenLiterBucketMeasurement(
   ctx.quadraticCurveTo(bx, nozzleY + 4, bx, by - 4);
   ctx.stroke();
 
-  // Wire bucket handle bail
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.7;
   ctx.beginPath();
   ctx.arc(bx, by - bh, bw * 0.45, Math.PI, 0);
   ctx.stroke();
 
-  // 10-Liter Bucket body
   ctx.fillStyle = '#FCF9F2';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.2;
@@ -1366,13 +1247,11 @@ export function drawTenLiterBucketMeasurement(
 
   ctx.stroke();
 
-  // Bucket graduation ticks & 10L stamp
   ctx.fillStyle = INK;
   ctx.font = '800 8.5px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('10L', bx, by - bh * 0.42);
 
-  // Clean minimal 10-Second Countdown Pill above the bucket
   const ringX = bx;
   const ringY = nozzleY - 36;
   const secLeft = Math.max(0, 10 - fillPct * 10).toFixed(0);

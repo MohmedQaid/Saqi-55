@@ -1,10 +1,3 @@
-/**
- * SAQI 55 — Interactive 2D UAE Palm Farm Canvas Engine
- * Handles responsive high-DPI sizing, simple touch/click/arrow worker movement,
- * contextual floating world button positioning ("Open Valve", "Measure", "Dip Salt Pen"),
- * the live 10-second physical bubbler bucket calibration, and 365-day seasonal animation.
- */
-
 import {
   drawUaeDesertBackdrop,
   drawWellValveAndPipeline,
@@ -20,7 +13,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
   canvasWrapEl.appendChild(canvas);
   const ctx = canvas.getContext('2d');
 
-  // Floating in-world button overlay (crisp HTML typography, never blurry canvas text!)
   const anchorEl = document.createElement('div');
   anchorEl.className = 'world-action-anchor';
   anchorEl.style.display = 'none';
@@ -42,21 +34,18 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
   let footstepTimer = 0;
   let windSoundTimer = 4.5;
 
-  // World state driven by gameView
   const world = {
-    workerNormX: 0.23, // 0..1 normalized horizontal coordinate so mobile & desktop stay aligned
+    workerNormX: 0.23,
     targetNormX: 0.23,
     facing: 1,
     isWalking: false,
     walkPhase: 0,
-    moveDirInput: 0, // -1, 0, +1 from arrow buttons / keys
+    moveDirInput: 0,
 
-    // Farm physical objects (normalized X)
     wellNormX: 0.07,
     valveNormX: 0.21,
-    palmNormXs: [0.38, 0.56, 0.74, 0.90], // 4 crystal-clear Hero Palms representing 100-palm zone
+    palmNormXs: [0.38, 0.56, 0.74, 0.90],
 
-    // Irrigation & seasonal visual state
     valveOpen: false,
     valveAngle: 0,
     flowIntensity: 1.0,
@@ -67,8 +56,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     stressLevel: 0.0,
     dayOfYear: 1,
 
-    // Interactive prompt state:
-    // 'none' | 'go_open_valve_l1' | 'go_measure_bubbler' | 'measuring_10s' | 'go_test_salt'
     interactionMode: 'none',
     measureElapsedSec: 0,
     holdingSaltPen: false
@@ -114,7 +101,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     }
   }
 
-  // Click / Tap on canvas: walk worker smoothly toward tapped X (or directly to highlighted target!)
   canvas.addEventListener('pointerdown', (e) => {
     if (world.interactionMode === 'measuring_10s') return;
     const rect = canvas.getBoundingClientRect();
@@ -122,7 +108,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     walkWorkerToNormX(normX);
   });
 
-  // Keyboard arrow support
   const onKeyDown = (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setMoveDirection(-1);
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setMoveDirection(1);
@@ -137,7 +122,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
 
-  // Floating World Button Click
   floatingBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     const mode = world.interactionMode;
@@ -154,11 +138,9 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       const firstBubblerNormX = world.palmNormXs[0] - 0.02;
       const dist = Math.abs(world.workerNormX - firstBubblerNormX);
       if (dist > 0.085) {
-        // Walk worker right up to the bubbler first!
         walkWorkerToNormX(firstBubblerNormX - 0.03);
         return;
       }
-      // Start the physical 10-second bubbler bucket calibration!
       sfx.playValveTurn(true);
       sfx.startBucketFill();
       world.interactionMode = 'measuring_10s';
@@ -223,7 +205,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     lastTs = ts;
     elapsed += dt;
 
-    // Subtle desert breeze SFX every ~14 seconds when active
     windSoundTimer -= dt;
     if (windSoundTimer <= 0) {
       windSoundTimer = 13 + Math.random() * 6;
@@ -232,8 +213,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       }
     }
 
-    // Worker movement update
-    const speedNorm = 0.28; // crosses farm in ~3 seconds
+    const speedNorm = 0.28;
     if (world.interactionMode === 'measuring_10s') {
       world.isWalking = false;
       world.measureElapsedSec += dt;
@@ -288,7 +268,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       world.valveAngle += dt * 2.4;
     }
 
-    // Render Scene
     ctx.save();
     ctx.scale(dpr, dpr);
 
@@ -314,7 +293,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       time: elapsed
     });
 
-    // Draw the 4 Hero Date Palms & Bubblers
     const showDates = world.dayOfYear >= 135 && world.dayOfYear <= 285;
     const bubblerCoords = [];
     for (let i = 0; i < world.palmNormXs.length; i++) {
@@ -341,7 +319,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       bubblerCoords.push(coords);
     }
 
-    // Spawn water & salt particles
     if (world.valveOpen) {
       if (world.interactionMode === 'measuring_10s') {
         const b0 = bubblerCoords[0];
@@ -360,7 +337,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     });
     particles.draw(ctx);
 
-    // Draw 10-Liter Bucket Calibration if actively measuring for 10 seconds
     if (world.interactionMode === 'measuring_10s') {
       const b0 = bubblerCoords[0];
       drawTenLiterBucketMeasurement(ctx, {
@@ -371,7 +347,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       });
     }
 
-    // Draw Farm Worker
     drawFarmWorker(ctx, {
       x: world.workerNormX * width,
       y: groundWalkY,

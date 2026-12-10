@@ -1,11 +1,3 @@
-/**
- * SAQI 55 — Zero-Scroll 2-Level Farm Game + Final Key-Numbers Reveal (/sim)
- *
- * Level 2 embeds the SAQI 55 Mobile Phone Widget directly inside the farm scene
- * (top-right floating smartphone overlay) so Locating, 10s Bubbler Measurement,
- * Salt Pen Confirmation, and Daily Valve Voice all happen on one screen with zero scroll!
- */
-
 import { simulate365Days } from '../science/irrigationModel.js';
 import { fetchHistorical365Weather } from '../science/weatherService.js';
 import { createFarmCanvasController } from './farmCanvas.js';
@@ -25,7 +17,7 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
   let simTimer = null;
 
   const state = {
-    stage: 'level1', // 'level1' | 'level2' | 'results'
+    stage: 'level1',
     level1Completed: false,
     level2Completed: false,
     weatherDays: [],
@@ -56,7 +48,6 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
   }
 
   async function initData() {
-    // Render immediately with local fallback, then upgrade seamlessly to live 2025 Open-Meteo ERA5 archive
     const fallback = await fetchHistorical365Weather({ preferFastOfflineFirst: true });
     if (destroyed) return;
     state.weatherDays = fallback.days;
@@ -115,7 +106,6 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
         interactionMode: 'go_open_valve_l1'
       });
     } else if (targetStage === 'level2') {
-      // Mobile widget opens immediately right inside the Level 2 viewport — no bottom tab!
       state.phase = 'l2_locate';
       state.widgetMinimized = false;
       state.measureSeconds = 0;

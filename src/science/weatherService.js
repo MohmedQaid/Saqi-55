@@ -1,8 +1,3 @@
-/**
- * SAQI 55 — Open-Meteo Live & Historical Weather Service
- * Zero API keys required. Includes localStorage caching and bundled Al Dhafra offline fallback.
- */
-
 import { MODEL_CONSTANTS } from './irrigationModel.js';
 
 const LIVE_CACHE_KEY = 'saqi55_live_weather_cache_v1';
@@ -10,9 +5,6 @@ const HIST_CACHE_KEY = 'saqi55_hist_2025_cache_v1';
 
 let bundledDatasetMemory = null;
 
-/**
- * Load bundled 365-day Al Dhafra dataset (/data/al-dhafra-2025-et0.json).
- */
 export async function loadBundledAlDhafraWeather() {
   if (bundledDatasetMemory) {
     return bundledDatasetMemory;
@@ -24,7 +16,6 @@ export async function loadBundledAlDhafraWeather() {
     bundledDatasetMemory = json;
     return json;
   } catch {
-    // Deterministic emergency inline generator if fetch ever fails
     const days = [];
     const start = new Date('2025-01-01T00:00:00Z');
     for (let i = 0; i < 365; i++) {
@@ -52,10 +43,6 @@ export async function loadBundledAlDhafraWeather() {
   }
 }
 
-/**
- * Fetch today's live ET0 & weather from Open-Meteo Forecast API for /app.
- * Falls back gracefully to cached or seasonal Al Dhafra data when offline.
- */
 export async function fetchLiveDailyWeather({
   latitude = MODEL_CONSTANTS.AL_DHAFRA_COORDS.latitude,
   longitude = MODEL_CONSTANTS.AL_DHAFRA_COORDS.longitude
@@ -91,7 +78,6 @@ export async function fetchLiveDailyWeather({
       throw new Error('Missing ET0 value in Open-Meteo payload');
     }
 
-    // Build 7-day forecast preview if present
     const upcoming = (data?.daily?.time || []).slice(0, 7).map((d, i) => ({
       date: d,
       et0: Number(data.daily.et0_fao_evapotranspiration?.[i] ?? et0Today),
@@ -114,13 +100,10 @@ export async function fetchLiveDailyWeather({
 
     try {
       localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignore storage quota errors
-    }
+    } catch {}
 
     return payload;
   } catch {
-    // 1. Check recent localStorage cache matching coordinates
     try {
       const raw = localStorage.getItem(LIVE_CACHE_KEY);
       if (raw) {
@@ -136,11 +119,8 @@ export async function fetchLiveDailyWeather({
           };
         }
       }
-    } catch {
-      // Fall through to bundled seasonal model
-    }
+    } catch {}
 
-    // 2. Fall back to bundled Al Dhafra seasonal day-of-year record
     const bundled = await loadBundledAlDhafraWeather();
     const now = new Date();
     const startOfYear = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
@@ -166,10 +146,6 @@ export async function fetchLiveDailyWeather({
   }
 }
 
-/**
- * Fetch 365-day historical Al Dhafra weather for /sim (2025-01-01 .. 2025-12-31).
- * Returns bundled dataset immediately if offline, or live Open-Meteo Archive data when online.
- */
 export async function fetchHistorical365Weather({
   latitude = MODEL_CONSTANTS.AL_DHAFRA_COORDS.latitude,
   longitude = MODEL_CONSTANTS.AL_DHAFRA_COORDS.longitude,
@@ -196,9 +172,7 @@ export async function fetchHistorical365Weather({
         };
       }
     }
-  } catch {
-    // Ignore storage read error
-  }
+  } catch {}
 
   const archiveUrl =
     `https://archive-api.open-meteo.com/v1/archive` +
@@ -232,9 +206,7 @@ export async function fetchHistorical365Weather({
 
     try {
       localStorage.setItem(HIST_CACHE_KEY, JSON.stringify({ days }));
-    } catch {
-      // Ignore storage errors
-    }
+    } catch {}
 
     return {
       source: 'live_open_meteo_archive',

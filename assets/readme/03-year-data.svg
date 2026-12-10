@@ -39,22 +39,15 @@
   <text x="480" y="54" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#A7F3D0" letter-spacing="1.2">
     1-YEAR SIMULATION  ·  100 PALMS  ·  2025 AL DHAFRA OPEN-METEO ERA5 (15 dS/m WELL)
   </text>
-
-  <!-- 3 Spacious Inner Figure Cards -->
-  <!-- Card 1 -->
-  <rect x="48" y="84" width="268" height="178" rx="20" fill="#FAF6EE" stroke="#14281D" stroke-width="2.2"/>
+<rect x="48" y="84" width="268" height="178" rx="20" fill="#FAF6EE" stroke="#14281D" stroke-width="2.2"/>
   <text x="182" y="154" text-anchor="middle" class="mono" font-size="50" font-weight="800" fill="#0B6B43">56%</text>
   <text x="182" y="190" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#14281D">Water Saved</text>
   <text x="182" y="218" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#5C7065">4,392 vs 10,038 m³</text>
-
-  <!-- Card 2 -->
-  <rect x="346" y="84" width="268" height="178" rx="20" fill="#FAF6EE" stroke="#14281D" stroke-width="2.2"/>
+<rect x="346" y="84" width="268" height="178" rx="20" fill="#FAF6EE" stroke="#14281D" stroke-width="2.2"/>
   <text x="480" y="154" text-anchor="middle" class="mono" font-size="48" font-weight="800" fill="#0B6B43">-54 t</text>
   <text x="480" y="190" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#14281D">Less Salt Dumped</text>
   <text x="480" y="218" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#5C7065">42 t vs 96 t / year</text>
-
-  <!-- Card 3 -->
-  <rect x="644" y="84" width="268" height="178" rx="20" fill="#FAF6EE" stroke="#14281D" stroke-width="2.2"/>
+<rect x="644" y="84" width="268" height="178" rx="20" fill="#FAF6EE" stroke="#14281D" stroke-width="2.2"/>
   <text x="778" y="154" text-anchor="middle" class="sans" font-size="48" font-weight="800" fill="#0B6B43">Safe</text>
   <text x="778" y="190" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#14281D">6,000 m³ Well Limit</text>
   <text x="778" y="218" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#C41E2E">275 L broke Day 219</text>

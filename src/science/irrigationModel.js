@@ -1,12 +1,6 @@
 /**
- * SAQI 55 (ساقي 55) — Deterministic Irrigation & Salinity Engine
- * Shared across both the Real-World Farmer Mobile PWA (/app) and the 2D UAE Farm Game (/sim).
- *
- * Scientific References:
- * - Al-Muaini et al. (2019), Agricultural Water Management, 211, 123–131.
- * - Allen et al. (1998), FAO Irrigation and Drainage Paper 56.
- * - ADAFSA (2024), Annual Statistical Report for the Emirate of Abu Dhabi.
- * - EAD (2025) & Abu Dhabi Law No. (5) of 2016 Concerning Groundwater Regulation.
+ * Shared irrigation and salinity engine used by /app and /sim.
+ * Equations adapted from Al-Muaini et al. (2019) and FAO-56 (Allen et al., 1998).
  */
 
 export const MODEL_CONSTANTS = Object.freeze({
@@ -14,7 +8,7 @@ export const MODEL_CONSTANTS = Object.freeze({
   OFFSHOOT_CANOPY_AREA_M2: 6.0,
   CROP_COEFFICIENT_KC: 0.90,
   DEFAULT_PALMS_PER_ZONE: 100,
-  DEFAULT_BUCKET_SECONDS_10L: 40, // 10 L in 40s => 15.0 L/min
+  DEFAULT_BUCKET_SECONDS_10L: 40,
   DEFAULT_FLOW_LPM: 15.0,
   DEFAULT_EC_SWEET_DSM: 0.5,
   MIN_VALID_ECW_DSM: 0.5,
@@ -38,10 +32,6 @@ export const MODEL_CONSTANTS = Object.freeze({
   })
 });
 
-/**
- * Compute bubbler flow rate in Liters/minute from the 10-Liter bucket stopwatch test.
- * Q_Lpm = (10 / t_seconds) * 60
- */
 export function calculateBubblerFlowLpm(bucketSeconds) {
   const numeric = Number(bucketSeconds);
   if (!Number.isFinite(numeric) || numeric <= 0) {
@@ -51,10 +41,6 @@ export function calculateBubblerFlowLpm(bucketSeconds) {
   return Number(((10 / clampedSeconds) * 60).toFixed(2));
 }
 
-/**
- * Normalize raw handheld salinity meter reading into ECw (dS/m) and apply sanity clamping (0.5 - 35.0 dS/m).
- * Supported units: 'mS/cm' | 'dS/m' | 'uS/cm' | 'µS/cm' | 'ppm'
- */
 export function normalizeSalinityReading(rawValue, unit = 'mS/cm') {
   const num = Number(rawValue);
   if (!Number.isFinite(num) || num < 0) {
@@ -77,7 +63,7 @@ export function normalizeSalinityReading(rawValue, unit = 'mS/cm') {
   } else if (normalizedUnit === 'ppm') {
     converted = num / 640;
   } else {
-    // mS/cm or dS/m (1 mS/cm === 1 dS/m)
+    // 1 mS/cm === 1 dS/m
     converted = num;
     if (num >= 250 && num < 4500) {
       autoUnitHint = 'ppm';
@@ -107,12 +93,7 @@ export function normalizeSalinityReading(rawValue, unit = 'mS/cm') {
   };
 }
 
-/**
- * Step 1 — Osmotic Uptake Reduction Factor (Ks)
- * Derived from Al-Muaini et al. (2019) empirical saline uptake on UAE date palms.
- * - For ECw <= 4.0: Ks = 1.0
- * - For ECw > 4.0:  Ks = Math.max(0.38, 1.0 - 0.036 * (ECw - 4.0))
- */
+// Osmotic uptake reduction Ks (Al-Muaini et al., 2019)
 export function calculateOsmoticKs(ecwDsm) {
   const ec = Math.max(0, Number(ecwDsm) || 0);
   if (ec <= 4.0) {
@@ -121,23 +102,16 @@ export function calculateOsmoticKs(ecwDsm) {
   return Math.max(0.38, 1.0 - 0.036 * (ec - 4.0));
 }
 
-/**
- * Step 3 — Bounded Salt-Flushing Multiplier (M_leach)
- * Prevents classic FAO division-by-zero blowups at high salinity while maintaining desert-sand salt flushing.
- * M_leach = Math.min(1.50, 1.15 + 0.023 * ECw)
- */
+// Bounded sandy-soil salt-flushing multiplier (avoids FAO hyper-saline division by zero)
 export function calculateBoundedLeachingMultiplier(ecwDsm) {
   const ec = Math.max(0, Number(ecwDsm) || 0);
   return Math.min(1.50, 1.15 + 0.023 * ec);
 }
 
-/**
- * Core daily SAQI 55 calculation for a single day's ET0 and farm configuration.
- */
 export function calculateDailyIrrigation({
   et0MmDay = 6.4,
   ecwDsm = 15.0,
-  palmStage = 'adult', // 'adult' | 'offshoot'
+  palmStage = 'adult',
   flowLpm = MODEL_CONSTANTS.DEFAULT_FLOW_LPM,
   palmsPerZone = MODEL_CONSTANTS.DEFAULT_PALMS_PER_ZONE,
   hasSweetWater = false,
@@ -153,18 +127,11 @@ export function calculateDailyIrrigation({
   const safeFlowLpm = Math.max(1, Number(flowLpm) || MODEL_CONSTANTS.DEFAULT_FLOW_LPM);
   const safePalms = Math.max(1, Math.round(Number(palmsPerZone) || MODEL_CONSTANTS.DEFAULT_PALMS_PER_ZONE));
 
-  // Step 1: Osmotic reduction factor
   const ks = calculateOsmoticKs(safeEcw);
-
-  // Step 2: Tree Adjusted Daily Water Uptake (1 mm over 1 m² = 1 Liter)
   const etcAdjLiters = safeEt0 * kc * canopyAreaM2 * ks;
-
-  // Step 3: Bounded Salt-Flushing Multiplier
   const mLeach = calculateBoundedLeachingMultiplier(safeEcw);
   const targetLitersPerPalm = Math.round(etcAdjLiters * mLeach);
   const rinseBufferLiters = Math.max(0, targetLitersPerPalm - Math.round(etcAdjLiters));
-
-  // Step 4: Valve runtime & safety modes
   const valveMinutes = Math.max(1, Math.round(targetLitersPerPalm / safeFlowLpm));
 
   const ecLimit = isOffshoot
@@ -175,7 +142,7 @@ export function calculateDailyIrrigation({
   const atOrAboveSalinityLimit = safeEcw >= ecLimit;
 
   let sweetWaterMixRatio = 0;
-  let safetyMode = 'normal'; // 'normal' | 'caution_limit' | 'mixing_active' | 'safe_survival'
+  let safetyMode = 'normal';
 
   if (exceedsSalinityLimit) {
     if (hasSweetWater && safeEcw > ecSweetDsm) {
@@ -188,7 +155,6 @@ export function calculateDailyIrrigation({
       safetyMode = 'safe_survival';
     }
   } else if (atOrAboveSalinityLimit && !hasSweetWater) {
-    // At 15.0 dS/m (adult) or 5.0 dS/m (offshoot) without sweet water: alert owner cleanly
     safetyMode = 'safe_survival';
   }
 
@@ -232,11 +198,6 @@ export function calculateDailyIrrigation({
   };
 }
 
-/**
- * Run a full 365-day simulation across daily weather series comparing:
- * - Level 1 (Traditional Fixed 275 L/palm/day habit)
- * - Level 2 (SAQI 55 Dynamic ET0 + Salinity-Bounded Watering)
- */
 export function simulate365Days({
   dailyWeather = [],
   ecwDsm = 15.0,
@@ -260,10 +221,9 @@ export function simulate365Days({
   let tradQuotaBreachDay = null;
   let saqiQuotaBreachDay = null;
 
-  // Root-zone soil salinity & surface crust state tracking (dS/m equivalent)
   let tradSoilEce = 9.5;
   let saqiSoilEce = 9.5;
-  let tradSurfaceCrust = 0.05; // 0..1 visual crust severity
+  let tradSurfaceCrust = 0.05;
   let saqiSurfaceCrust = 0.04;
 
   const days = dailyWeather.map((entry, idx) => {
@@ -303,15 +263,10 @@ export function simulate365Days({
       saqiQuotaBreachDay = dayNumber;
     }
 
-    // Soil & surface basin salt balance dynamics:
-    // Traditional 275 L/day over-irrigates beyond uptake+drainage capacity of basin rings,
-    // causing evaporative surface salt crusting and rising saline waterlogged stress.
     const excessUnabsorbedLiters = Math.max(0, tradPalmLiters - saqi.targetLitersPerPalm);
     tradSoilEce = Math.min(26.5, tradSoilEce + (excessUnabsorbedLiters / 275) * 0.042);
     tradSurfaceCrust = Math.min(0.95, tradSurfaceCrust + (excessUnabsorbedLiters / 275) * 0.0038);
 
-    // SAQI 55 applies exact bounded leaching buffer (M_leach ~ 1.495 at 15 dS/m),
-    // keeping root-zone ECe stabilized around sandy-soil equilibrium (~11.8 dS/m) without crusting.
     const targetEquilibriumEce = 8.2 + ecwDsm * 0.24;
     saqiSoilEce += (targetEquilibriumEce - saqiSoilEce) * 0.04;
     saqiSurfaceCrust = Math.min(0.14, 0.04 + (dayNumber / 365) * 0.06);

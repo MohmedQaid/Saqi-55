@@ -1,11 +1,3 @@
-/**
- * SAQI 55 — Unified In-Scene Floating Mobile Phone Widget (Level 2)
- *
- * Combines Farm Locating, 10s Bubbler Flow Sync, 50 AED Salt Pen Reading & Confirmation,
- * and the Daily Valve Minutes + 5-Language Voice Player inside ONE single compact
- * mobile widget screen overlaid on the game canvas — zero bottom tabs, zero scroll!
- */
-
 import {
   speakValveCommand,
   stopVoiceCommand
@@ -24,7 +16,7 @@ const COMPACT_LANGS = [
 export function renderSidePanelApp(
   container,
   {
-    step, // 'locate' | 'measure' | 'measuring' | 'salt_sample' | 'salt_confirm' | 'ready_voice' | 'running_year'
+    step,
     minimized = false,
     measureSeconds = 0,
     flowLpm = 15.0,
@@ -79,7 +71,6 @@ export function renderSidePanelApp(
 
     container.innerHTML = `
       <aside class="phone-widget" aria-label="SAQI 55 Mobile App Widget">
-        <!-- Phone Bezel with Uploaded SAQI 55 Emblem -->
         <div class="phone-widget-bezel">
           <div class="phone-widget-brand">
             <img src="/assets/icons/saqi-symbol-light.png" alt="SAQI 55" />
@@ -88,10 +79,7 @@ export function renderSidePanelApp(
           <button type="button" class="phone-minimize-btn" id="mw-min-btn" title="Minimize Widget">—</button>
         </div>
 
-        <!-- Unified Single-Screen Mobile App Body (All sections visible at once!) -->
         <div class="phone-widget-screen">
-
-          <!-- 1. Location & Open-Meteo ET0 -->
           <div class="mw-section ${step === 'locate' ? 'active-step' : 'done-step'}">
             <div class="mw-row-between">
               <span class="mw-label">📍 Farm GPS</span>
@@ -116,7 +104,6 @@ export function renderSidePanelApp(
             }
           </div>
 
-          <!-- 2. Bubbler Pipe Flow (10s Physical Farm Test) -->
           <div class="mw-section ${
             step === 'measure' || step === 'measuring'
               ? 'active-step'
@@ -138,7 +125,6 @@ export function renderSidePanelApp(
             </div>
           </div>
 
-          <!-- 3. 50 AED Salt Pen Reading & Confirmation -->
           <div class="mw-section ${
             step === 'salt_sample' || step === 'salt_confirm'
               ? 'active-step'
@@ -168,7 +154,6 @@ export function renderSidePanelApp(
             }
           </div>
 
-          <!-- 4. General App Daily Valve Time & Voice Player (Always in Same Interface!) -->
           <div class="mw-command-card ${isSaltConfirmed ? '' : 'locked'}">
             <div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; color:var(--ink-secondary);">
               Section Valve Time
@@ -214,7 +199,7 @@ export function renderSidePanelApp(
       </aside>
     `;
 
-    // Prevent clicks inside the floating phone widget from walking the character on the canvas underneath
+    // Stop pointer events from triggering canvas walk commands underneath the widget
     container.querySelector('.phone-widget')?.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
     });

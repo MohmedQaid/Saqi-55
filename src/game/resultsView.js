@@ -1,9 +1,3 @@
-/**
- * SAQI 55 — Presentation-Grade Final Comparison Screen
- * Zero wordy essays. Spotlights ONLY the big numbers people care about,
- * visual Before vs. After palm vignettes, and 1 crystal-clear legal-quota chart.
- */
-
 import { drawHeroDatePalmAndBubbler } from './farmArt.js';
 import { sfx } from '../audio/soundEffects.js';
 
@@ -33,7 +27,6 @@ export function renderResultsShowcase(
         </div>
       </div>
 
-      <!-- 3 Big Presentation Numbers -->
       <section class="hero-kpi-three">
         <div class="hero-kpi-card">
           <div class="hero-kpi-big num-tabular">${savedPctRounded}%</div>
@@ -54,7 +47,6 @@ export function renderResultsShowcase(
         </div>
       </section>
 
-      <!-- Visual Before vs After Snapshot -->
       <section class="compare-two-grid">
         <div class="outcome-visual-card bad">
           <div>
@@ -85,7 +77,6 @@ export function renderResultsShowcase(
         </div>
       </section>
 
-      <!-- Single Super-Clear Chart: Annual Water Use vs 6,000 m³ Legal Limit -->
       <section class="ed-card chart-card-spacious">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
           <span style="font-weight:800; font-size:1.05rem;">Annual Well Water Used (m³)</span>
@@ -179,7 +170,6 @@ function drawCumulativeQuotaChart(canvas, sim) {
     ctx.fillText(`${gv / 1000}k`, pad.l - 8, gy + 3.5);
   }
 
-  // 6,000 m³ Legal Limit Line
   const qY = yOf(sim.quotaM3);
   ctx.strokeStyle = '#B2590E';
   ctx.lineWidth = 2;
@@ -194,7 +184,6 @@ function drawCumulativeQuotaChart(canvas, sim) {
   ctx.textAlign = 'left';
   ctx.fillText('6,000 m³ Legal Limit', pad.l + 8, qY - 6);
 
-  // Level 1 Curve
   ctx.strokeStyle = '#C41E2E';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -204,7 +193,6 @@ function drawCumulativeQuotaChart(canvas, sim) {
   });
   ctx.stroke();
 
-  // Level 2 Curve
   ctx.strokeStyle = '#0B6B43';
   ctx.lineWidth = 3;
   ctx.beginPath();

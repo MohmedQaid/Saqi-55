@@ -22,7 +22,7 @@
 - **Why Research Says It Fails:** About **97%** of Abu Dhabi groundwater is salty. UAE field trials prove high salinity (`15 dS/m`) slows root water uptake—so an adult palm only needs **~120–137 L/day** even with extra rinse water to flush salt below the roots. Pouring `275 L/day` wastes half the water and dumps extra tons of salt onto the soil.
 - **Legal Protection (Abu Dhabi Law No. 5 of 2016):** Under *Abu Dhabi Law No. (5) of 2016 Concerning the Regulation of Groundwater*, groundwater is public government property regulated by the Environment Agency – Abu Dhabi (EAD) through metered well permits and maximum extraction quotas. Cutting daily waste keeps farms safely under their annual well allowance, protecting owners from compliance warnings, permit violations, and legal fines.
 - **How We Solved It:** **SAQI 55** pairs a one-time **10L bucket** pipe test, a weekly **50 AED salt-pen** check, and daily **Open-Meteo** evaporation data to speak exact daily valve minutes in the worker's language at **0 AED** recurring cost.
-- **How This README Is Structured:** Visual overview → **Game & Mobile Prototype** → **Open Data, Full Simulation Variables & Legal/Research Citations** → **File Structure** → **Math Background & Developer Note** at the very end.
+- **How This README Is Structured:** Visual overview → **Game & Mobile Prototype** → **Open Data, Full Simulation Variables & Legal/Research Citations** → **File Structure** → **Math Background & Student Note** at the very end.
 
 <br/>
 
@@ -169,4 +169,4 @@ npm run build  # Verify static build & dataset
 <br/>
 
 > [!NOTE]
-> **Developer Note:** We are software developers, not agricultural scientists or hydrologists. We do not claim deep personal expertise over every empirical soil-salinity constant—instead, every number and equation above was taken directly from the cited UAE date-palm research ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 guidelines ([Allen et al., 1998](#research--legal-citations)) and cross-checked across multiple sources.
+> **Student Team Note:** We are students, not agricultural scientists or hydrologists. We do not claim deep personal expertise over every empirical soil-salinity constant—instead, every number and equation above was taken directly from the cited UAE date-palm research ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 guidelines ([Allen et al., 1998](#research--legal-citations)) and cross-checked across multiple sources.

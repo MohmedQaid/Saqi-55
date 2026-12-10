@@ -86,10 +86,10 @@ export function renderResultsShowcase(
       </section>
 
       <!-- Single Super-Clear Chart: Annual Water Use vs 6,000 m³ Legal Limit -->
-      <section class="ed-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <span style="font-weight:800; font-size:0.98rem;">Annual Well Water Used (m³)</span>
-          <div style="display:flex; gap:12px; font-size:0.78rem; font-weight:800;">
+      <section class="ed-card chart-card-spacious">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <span style="font-weight:800; font-size:1.05rem;">Annual Well Water Used (m³)</span>
+          <div style="display:flex; gap:18px; font-size:0.82rem; font-weight:800;">
             <span style="color:#C41E2E;">● Old Habit (${tradM3Rounded} m³)</span>
             <span style="color:#0B6B43;">● SAQI 55 (${saqiM3Rounded} m³)</span>
           </div>
@@ -157,7 +157,7 @@ function drawCumulativeQuotaChart(canvas, sim) {
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
 
-  const pad = { l: 48, r: 18, t: 16, b: 28 };
+  const pad = { l: 58, r: 28, t: 24, b: 36 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
   const maxY = 11000;

@@ -4,7 +4,7 @@
  * working reliably in remote desert areas with weak or zero mobile coverage.
  */
 
-const CACHE_NAME = 'saqi55-pwa-v8';
+const CACHE_NAME = 'saqi55-pwa-v9';
 
 const APP_SHELL = [
   '/',

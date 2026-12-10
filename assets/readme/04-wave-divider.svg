@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 52" width="100%">
+  <defs>
+    <style>
+      @keyframes wiggle {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(16px); }
+      }
+      .w { animation: wiggle 7s ease-in-out infinite; }
+    </style>
+  </defs>
+  <g class="w" fill="none" stroke-linecap="round">
+    <path d="M 80 26 Q 130 14, 180 26 T 280 26 T 380 26" stroke="#D8BE8D" stroke-width="2.2"/>
+    <circle cx="456" cy="26" r="3.5" fill="#C89B54"/>
+    <circle cx="480" cy="26" r="5.5" fill="#0B6B43" stroke="#14281D" stroke-width="1.6"/>
+    <circle cx="504" cy="26" r="3.5" fill="#C89B54"/>
+    <path d="M 580 26 Q 630 14, 680 26 T 780 26 T 880 26" stroke="#D8BE8D" stroke-width="2.2"/>
+  </g>
+</svg>

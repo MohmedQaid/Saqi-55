@@ -3,12 +3,12 @@
    ========================================================================== */
 
 .pwa-shell {
-  max-width: 560px;
+  max-width: 540px;
   margin: 0 auto;
-  padding: 14px 14px 48px;
+  padding: 22px 18px 56px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .pwa-tabs {
@@ -76,7 +76,7 @@
 }
 
 .command-center {
-  padding: 22px 18px 18px;
+  padding: 32px 24px 26px;
   text-align: center;
 }
 
@@ -92,8 +92,8 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 10px;
-  margin: 6px 0 4px;
+  gap: 12px;
+  margin: 14px 0 12px;
 }
 
 .command-minutes-big {

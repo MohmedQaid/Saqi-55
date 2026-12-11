@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saqi55-pwa-v20';
+const CACHE_NAME = 'saqi55-pwa-v34';
 
 const APP_SHELL = [
   '/',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   '/assets/icons/saqi-logo.png',
   '/assets/icons/saqi-symbol.png',
   '/assets/icons/saqi-symbol-light.png',
+  '/assets/icons/favicon.png',
   '/assets/icons/pwa-icon-512.png',
   '/data/al-dhafra-2025-et0.json',
   '/styles/theme.css',
@@ -27,7 +28,8 @@ const APP_SHELL = [
   '/src/game/farmArt.js',
   '/src/game/particles.js',
   '/src/game/sidePanelApp.js',
-  '/src/game/resultsView.js'
+  '/src/game/resultsView.js',
+  '/src/citationsView.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -56,7 +58,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Network-first for live Open-Meteo API calls, falling back to cache
   if (url.hostname.includes('open-meteo.com')) {
     event.respondWith(
       fetch(request)
@@ -70,7 +71,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // SPA navigation routes (/app, /sim) -> serve cached index.html when offline
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() => caches.match('/index.html'))
@@ -78,7 +78,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets
   event.respondWith(
     caches.match(request).then((cached) => {
       const fetched = fetch(request)

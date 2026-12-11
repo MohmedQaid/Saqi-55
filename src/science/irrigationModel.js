@@ -1,8 +1,3 @@
-/**
- * Shared irrigation and salinity engine used by /app and /sim.
- * Equations adapted from Al-Muaini et al. (2019) and FAO-56 (Allen et al., 1998).
- */
-
 export const MODEL_CONSTANTS = Object.freeze({
   ADULT_CANOPY_AREA_M2: 22.5,
   OFFSHOOT_CANOPY_AREA_M2: 6.0,
@@ -63,7 +58,6 @@ export function normalizeSalinityReading(rawValue, unit = 'mS/cm') {
   } else if (normalizedUnit === 'ppm') {
     converted = num / 640;
   } else {
-    // 1 mS/cm === 1 dS/m
     converted = num;
     if (num >= 250 && num < 4500) {
       autoUnitHint = 'ppm';
@@ -93,7 +87,6 @@ export function normalizeSalinityReading(rawValue, unit = 'mS/cm') {
   };
 }
 
-// Osmotic uptake reduction Ks (Al-Muaini et al., 2019)
 export function calculateOsmoticKs(ecwDsm) {
   const ec = Math.max(0, Number(ecwDsm) || 0);
   if (ec <= 4.0) {
@@ -102,7 +95,6 @@ export function calculateOsmoticKs(ecwDsm) {
   return Math.max(0.38, 1.0 - 0.036 * (ec - 4.0));
 }
 
-// Bounded sandy-soil salt-flushing multiplier (avoids FAO hyper-saline division by zero)
 export function calculateBoundedLeachingMultiplier(ecwDsm) {
   const ec = Math.max(0, Number(ecwDsm) || 0);
   return Math.min(1.50, 1.15 + 0.023 * ec);
@@ -198,7 +190,6 @@ export function calculateDailyIrrigation({
   };
 }
 
-// Weekly Al Dhafra well salinity profile (52 weekly EC-pen checks across winter recharge & summer drawdown)
 export function getWeeklyWellSalinityDsm(dayNumber = 1, baseEcwDsm = 15.0) {
   const weekIndex = Math.min(51, Math.max(0, Math.floor((Math.max(1, dayNumber) - 1) / 7)));
   const seasonal = -1.2 * Math.cos(((weekIndex - 3) / 52) * 2 * Math.PI);

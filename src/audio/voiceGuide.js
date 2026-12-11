@@ -37,7 +37,6 @@ export const WORKER_LANGUAGES = Object.freeze([
       prefix: 'آج ہر کھجور سیکشن کا والو',
       number: `${mins}`,
       suffix: 'منٹ کے لیے کھولیں۔',
-      // Devanagari transliteration of the Urdu phrase for devices that only ship hi-IN TTS
       fallbackDevanagari: [
         'आज हर खजूर सेक्शन का वाल्व',
         `${mins}`,
@@ -183,7 +182,6 @@ export async function speakValveCommand({
           utter.pitch = 1.0;
           utter.onend = finish;
           utter.onerror = finish;
-          // Fallback timer for mobile browsers that drop SpeechSynthesis onend
           setTimeout(finish, idx === 1 ? 1400 : 2800);
           synth.speak(utter);
         } catch {

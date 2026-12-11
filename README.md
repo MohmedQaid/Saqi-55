@@ -2,7 +2,7 @@
 
 <br/>
 
-<img src="./assets/readme/01-hero.svg" alt="SAQI 55 — Daily date-palm valve minutes for salty UAE wells" width="100%" />
+<img src="./assets/readme/01-hero.svg" alt="SAQI 55: Daily date-palm valve minutes for salty UAE wells" width="100%" />
 
 <br/><br/>
 
@@ -19,11 +19,11 @@
 
 ## Brief
 
-- **Why the Name "SAQI 55":** *Saqi* (*ساقي*) means *"the waterer"* in Arabic, and **55** honors the **UAE's 55th National Day**, which coincided with our development of this app—chosen both as a memorable differentiator and to reflect our commitment to serve the UAE as much as we can.
-- **Context & Current Practice:** In UAE desert farming regions like **Al Dhafra (Abu Dhabi)**—home to **8,980 farms and 2.35 million date palms** ([ADAFSA, 2024](#research--legal-citations)) where **groundwater wells are the primary water source**—field studies show farms commonly give every adult palm a fixed **275 L/day** year-round, winter or summer ([Al-Muaini et al., 2019](#research--legal-citations)).
-- **Why Research Says It Fails:** About **97%** of Abu Dhabi groundwater is brackish/saline and wells are pumped **20× faster** than natural recharge ([EAD, 2025](#research--legal-citations)). UAE date-palm trials ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 crop guidelines ([Allen et al., 1998](#research--legal-citations)) show that high salinity (`15 dS/m`) slows root water uptake—so an adult palm only needs **~118–137 L/day** *including* a **`+49%` extra salt-flushing rinse** (`~79–90 L` tree uptake + `~39–45 L` extra flush). Pouring `275 L/day` wastes half the well and dumps extra tons of salt onto the soil.
+- **Why the Name "SAQI 55":** *Saqi* (*ساقي*) means *"the waterer"* in Arabic, and **55** honors the **UAE's 55th National Day**, which coincided with our development of this app. We chose it as a clear differentiator that reflects our commitment to serve the UAE as much as we can.
+- **Context & Current Practice:** In UAE desert farming regions like **Al Dhafra (Abu Dhabi)**, home to **8,980 farms and 2.35 million date palms** ([ADAFSA, 2024](#research--legal-citations)) where **groundwater wells are the primary water source**, field studies show farms commonly give every adult palm a fixed **275 L/day** year-round, winter or summer ([Al-Muaini et al., 2019](#research--legal-citations)).
+- **Why Research Says It Fails:** About **97%** of Abu Dhabi groundwater is brackish/saline and wells are pumped **20× faster** than natural recharge ([EAD, 2025](#research--legal-citations)). UAE date-palm trials ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 crop guidelines ([Allen et al., 1998](#research--legal-citations)) show that high salinity (`15 dS/m`) slows root water uptake, so an adult palm only needs **~118–137 L/day** *including* a **`+49%` extra salt-flushing rinse** (`~79–90 L` tree uptake + `~39–45 L` extra flush). Pouring `275 L/day` wastes half the well and dumps extra tons of salt onto the soil.
 - **Legal Protection (Abu Dhabi Law No. 5 of 2016):** Under *Abu Dhabi Law No. (5) of 2016 Concerning the Regulation of Groundwater*, groundwater is public government property regulated by EAD through metered well permits and maximum extraction quotas. Cutting daily waste keeps farms under their annual well allowance, protecting owners from warnings, permit violations, and legal fines.
-- **How We Solved It:** **SAQI 55** combines daily **Open-Meteo** evaporation data (`ET0`), a weekly **50 AED salt-pen** check, and calibrated pipe flow to speak one clear morning instruction—exact section-valve minutes—in the worker's own language (`EN, AR, UR, HI, BN`) at **0 AED** recurring cost.
+- **How We Solved It:** **SAQI 55** combines daily **Open-Meteo** evaporation data (`ET0`), a weekly **50 AED salt-pen** check, and calibrated pipe flow to speak one clear morning instruction (exact section-valve minutes) in the worker's own language (`EN, AR, UR, HI, BN`) at **0 AED** recurring cost.
 - **How This README Is Structured:** Concept flow diagram below → **Game & Mobile Prototype** → **Open Data, Full Simulation Variables & Citations** → **Farm Rollout & Production Plan** → **Netlify Deployment & File Structure** → **Math Background & Student Note** at the very end.
 
 <br/>
@@ -40,27 +40,27 @@
 
 ## Game & Prototype
 
-Two views sharing one engine ([`src/science/irrigationModel.js`](./src/science/irrigationModel.js)) — **100% static client-side web app, offline-capable PWA**:
+One unified entry page ([`index.html`](./index.html)) with a **2-button welcome chooser** (**Try Simulation** · **Try Farmer App**), a top **`[ Simulation | Farmer App ]`** switcher, and a **`Citation and Data Sources`** modal popup, all sharing [`src/science/irrigationModel.js`](./src/science/irrigationModel.js) as a **100% static, offline-capable PWA**:
 
-- **`/app` (Mobile Farmer PWA):** Top **⚙ Setup** icon for one-time calibration (GPS + 10L bucket timer) · left-to-right **Weekly Salt Pen → Daily Valve Timer** flow · separate compact Water (`L/palm`) & Salt (`dS/m`) boxes · 5-language voice (`EN, AR, UR, HI, BN`).
-- **`/sim` (2-Level Farm Game):** Compact HUD (**Daily Water** on top starting uncalibrated `— L/day` until measured, plus stacked **Well Limit** & **Year** progress bars at the bottom) across **Level 1** (`275 L/day` habit), **Level 2** (compact SAQI 55 phone widget, 10s bucket test, and frequent in-year salt-pen checks across `13.6–16.4 dS/m`), and the 1-year data summary.
+- **Farmer App (`#app` / `/app`):** Top **⚙ Setup** popup for one-time calibration (starts at `? MIN` until configured) · left-to-right **Weekly Salt Pen → Daily Valve Timer** flow · separate compact Water (`L/palm`) & Salt (`dS/m`) boxes · 5-language voice (`EN, AR, UR, HI, BN`).
+- **Farm Simulation (`#sim` / `/sim`):** Live **`☀️ / 🌙 DAY`** counter and **`Daily Water`** (`— L/day` until calibrated) on top + stacked **`Well Legal annual limit`** & **`Year`** progress bars at the bottom across **Level 1** (`275 L/day` habit), **Level 2** (compact SAQI 55 phone widget with **`? Why`** equation diagrams, 10s bucket test, 10 day/night sun-moon cycles, and morning salt-pen checks across `13.6–16.4 dS/m`), and the 1-year data summary.
 
 <br/>
 
 <div align="center">
 
-<img src="./assets/screenshots/level1-old-habit.png" alt="Level 1 — Fixed 275 L/day habit" width="94%" />
-<p><sub><strong>Level 1:</strong> Fixed 275 L/day breaks the 6,000 m³ well limit on Day 219 and crusts basins with salt.</sub></p>
+<img src="./assets/screenshots/level1-old-habit.png" alt="Level 1: Fixed 275 L/day habit" width="94%" />
+<p><sub><strong>Level 1:</strong> Fixed 275 L/day breaks the 6,000 m³ well legal annual limit on Day 219 and crusts basins with salt.</sub></p>
 
 <br/>
 
-<img src="./assets/screenshots/level2-bubbler-test.png" alt="Level 2 — 10L bucket calibration and animated 50 AED salt-pen dip at the palm bubbler" width="94%" />
-<p><sub><strong>Level 2 (Calibration &amp; Salt-Pen Dip):</strong> Walk to the palm bubbler, time a 10L bucket, and dip the 50 AED salt pen into fresh bubbler water (`14.0 dS/m` Week 1).</sub></p>
+<img src="./assets/screenshots/level2-bubbler-test.png" alt="Level 2: 10L bucket calibration and animated 50 AED salt-pen dip at the palm bubbler" width="94%" />
+<p><sub><strong>Level 2 (Calibration &amp; Salt-Pen Dip):</strong> Walk to the palm bubbler, time a 10L bucket, and dip the 50 AED salt pen into fresh bubbler water (14.0 dS/m Week 1).</sub></p>
 
 <br/>
 
-<img src="./assets/screenshots/level2-mobile-widget.png" alt="Level 2 — Compact SAQI 55 phone widget and periodic weekly salt-pen checks across the year" width="94%" />
-<p><sub><strong>Level 2 (Compact Phone &amp; 52 Weekly Checks):</strong> Compact SAQI 55 phone widget updates daily valve minutes and 5-language voice across seasonal weekly salt-pen readings (`13.6–16.4 dS/m`).</sub></p>
+<img src="./assets/screenshots/level2-mobile-widget.png" alt="Level 2: Compact SAQI 55 phone widget, morning sun-moon cycle, and periodic weekly salt-pen checks" width="94%" />
+<p><sub><strong>Level 2 (Morning Cycles &amp; Weekly Checks):</strong> Compact SAQI 55 phone widget updates daily valve minutes across 10 day/night sun-moon cycles and morning salt-pen readings (13.6–16.4 dS/m).</sub></p>
 
 <br/>
 
@@ -79,7 +79,7 @@ Two views sharing one engine ([`src/science/irrigationModel.js`](./src/science/i
 ## Open Data, Variables & Citations
 
 ### Open Datasets Used
-- **Live Daily Weather (`/app`):** [Open-Meteo Forecast API — Al Dhafra (`23.65°N, 53.70°E`)](https://api.open-meteo.com/v1/forecast?latitude=23.65&longitude=53.70&daily=et0_fao_evapotranspiration,temperature_2m_max&timezone=Asia%2FDubai) (`et0_fao_evapotranspiration`, CC BY 4.0).
+- **Live Daily Weather (`/app`):** [Open-Meteo Forecast API (Al Dhafra `23.65°N, 53.70°E`)](https://api.open-meteo.com/v1/forecast?latitude=23.65&longitude=53.70&daily=et0_fao_evapotranspiration,temperature_2m_max&timezone=Asia%2FDubai) (`et0_fao_evapotranspiration`, CC BY 4.0).
 - **365-Day 2025 Weather (`/sim`):** [Open-Meteo ERA5 Historical Archive (`2025-01-01` to `2025-12-31`)](https://archive-api.open-meteo.com/v1/archive?latitude=23.65&longitude=53.70&start_date=2025-01-01&end_date=2025-12-31&daily=et0_fao_evapotranspiration,temperature_2m_max&timezone=Asia%2FDubai), with [`data/al-dhafra-2025-et0.json`](./data/al-dhafra-2025-et0.json) as offline fallback (`57%` saved / `4,321 m³` on live 2025 ERA5; `51%` saved / `4,904 m³` on offline fallback).
 
 ### All Variables Used in the 365-Day Simulation
@@ -88,7 +88,7 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 | Variable | Value in `/sim` | Role / Notes |
 | :--- | :--- | :--- |
 | **Coordinates (`lat, lon`)** | `23.65°N, 53.70°E` | Al Dhafra region, Emirate of Abu Dhabi |
-| **Daily Evaporation (`ET0`)** | `2.8 – 10.6 mm/day` | 365 daily records (`~6.58 mm/day` 2025 ERA5 mean; `7.50 mm/day` offline curve) |
+| **Daily Evaporation (`ET0`)** | `2.06 – 12.17 mm/day` | 365 daily records (`6.58 mm/day` 2025 ERA5 mean; `7.50 mm/day` offline curve) |
 | **Palms per Valve (`N_palms`)** | `100` palms | Single hand-valve irrigation section |
 | **Canopy Shaded Area (`A`)** | `22.5 m²` | Adult date palm (`6.0 m²` when set to young offshoot in `/app`) |
 | **Crop Coefficient (`Kc`)** | `0.90` | FAO-56 adult date palm coefficient |
@@ -97,19 +97,19 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 | **Well Water Salinity (`ECw`)** | `13.6 – 16.4 dS/m` (52 weekly checks) | Seasonal aquifer curve (`15.0 dS/m` annual mean; winter `13.6` to peak summer `16.4 dS/m`; clamp `0.5 – 35.0`) |
 | **Dissolved Salt Factor** | `0.64 g/L` per `dS/m` | `8.7 – 10.5 g/L` across seasons (`9.6 g/L` at `15.0 dS/m` mean) |
 | **Osmotic Factor (`Ks`)** | `0.554 – 0.654` (`0.604` at `15 dS/m`) | `1.0` for `ECw ≤ 4.0`; `max(0.38, 1 − 0.036 × (ECw − 4))` above `4.0` |
-| **Salt-Flush Multiplier (`M_leach`)**| `1.463 – 1.500` (`1.495` at `15 dS/m`) | `min(1.50, 1.15 + 0.023 × ECw)` — adds **`+46%–50%` extra salt-flushing rinse** (`+39 L/day` mean on live ERA5; `+44 L/day` offline) |
+| **Salt-Flush Multiplier (`M_leach`)**| `1.463 – 1.500` (`1.495` at `15 dS/m`) | `min(1.50, 1.15 + 0.023 × ECw)`, adding **`+46%–50%` extra salt-flushing rinse** (`+39 L/day` mean on live ERA5; `+44 L/day` offline) |
 | **Sweet-Water Tank (`hasSweetWater`)**| `false` | Remote desert well (activates Safe Survival Mode; `EC_sweet = 0.5 dS/m` if `true`) |
 | **Salinity Safety Limits (`EC_limit`)**| `15.0` / `5.0 dS/m` | Upper unmixed threshold for adult palms (`15.0`) and young offshoots (`5.0`) |
 | **Traditional Habit (Level 1)** | `275 L/palm/day` | Fixed `18 min/day` valve open time (`10,037.5 m³/year` for 100 palms) |
-| **Annual Well Quota (`Quota`)** | `6,000 m³/year` | Reference legal well allowance per 100 palms (`60 m³/palm/year`) |
+| **Annual Well Quota (`Quota`)** | `6,000 m³/year` | Reference legal annual well allowance per 100 palms (`60 m³/palm/year`) |
 | **Initial Soil Salinity (`ECe`)** | `9.5 dS/m` | Starting sandy root-zone `ECe` (`~11.6 dS/m` steady with SAQI 55 vs `>17 dS/m` crusted) |
 
 ### Research & Legal Citations
-1. **Al-Muaini et al. (2019)** — UAE saline date-palm uptake & `275 L/day` vs `~137 L/day` trials, *Agricultural Water Management*, 211, 123–131. [DOI: 10.1016/j.agwat.2018.09.042](https://doi.org/10.1016/j.agwat.2018.09.042)
-2. **Allen et al. (1998)** — *Crop Evapotranspiration (FAO Irrigation and Drainage Paper 56)*. [FAO-56 Document](https://www.fao.org/3/x0490e/x0490e00.htm)
-3. **Abu Dhabi Law No. (5) of 2016** — *Law No. (5) of 2016 Concerning the Regulation of Groundwater in the Emirate of Abu Dhabi* (establishes government ownership of groundwater, well licensing, flow-meter monitoring, and permitted extraction limits under EAD). [UN FAOLEX Legal Record (`LEX-FAOC173009`)](https://www.fao.org/faolex/results/details/en/c/LEX-FAOC173009) · [EAD Laws & Legislations](https://www.ead.gov.ae/en/about-us/our-laws-and-legislations)
-4. **ADAFSA (2024)** — Abu Dhabi Agricultural Statistical Report (`8,980` Al Dhafra farms · `2.35M` palms, Indicator `#01.01.01`). [Abu Dhabi Open Data](https://data.abudhabi)
-5. **EAD (2025)** — *Climate Change Adaptation Plan for the Environment Sector (2025–2050)* & Groundwater Salinity Reports (`97%` saline groundwater · `20×` extraction vs. recharge). [Environment Agency – Abu Dhabi](https://www.ead.gov.ae)
+1. **Al-Muaini et al. (2019):** UAE saline date-palm uptake & `275 L/day` vs `~137 L/day` trials, *Agricultural Water Management*, 211, 123–131. [DOI: 10.1016/j.agwat.2018.09.042](https://doi.org/10.1016/j.agwat.2018.09.042)
+2. **Allen et al. (1998):** *Crop Evapotranspiration (FAO Irrigation and Drainage Paper 56)*. [FAO-56 Document](https://www.fao.org/3/x0490e/x0490e00.htm)
+3. **Abu Dhabi Law No. (5) of 2016:** *Law No. (5) of 2016 Concerning the Regulation of Groundwater in the Emirate of Abu Dhabi* (establishes government ownership of groundwater, well licensing, flow-meter monitoring, and permitted extraction limits under EAD). [UN FAOLEX Legal Record (`LEX-FAOC173009`)](https://www.fao.org/faolex/results/details/en/c/LEX-FAOC173009) · [EAD Laws & Legislations](https://www.ead.gov.ae/en/about-us/our-laws-and-legislations)
+4. **ADAFSA (2024):** Abu Dhabi Agricultural Statistical Report (`8,980` Al Dhafra farms · `2.35M` palms, Indicator `#01.01.01`). [Abu Dhabi Open Data](https://data.abudhabi)
+5. **EAD (2025):** *Climate Change Adaptation Plan for the Environment Sector (2025–2050)* & Groundwater Salinity Reports (`97%` saline groundwater · `20×` extraction vs. recharge). [Environment Agency – Abu Dhabi](https://www.ead.gov.ae)
 
 <div align="center">
 <img src="./assets/readme/04-wave-divider.svg" alt="" width="100%" />
@@ -117,10 +117,10 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 
 ## Farm Rollout & Production Plan
 
-- **Per-Farm Workflow Study & `0 AED` Ongoing Cost:** Before distributing SAQI 55 in production, we plan to study each participating farm's daily valve routine on-site, tailor calibration to its layout, and assist with one-time initial setup—after which the system runs indefinitely at **0 AED** recurring cost.
-- **Bubblers vs. Drippers (UAE Field Reality):** High-flow basin bubblers (*فوارات*) are historically the most common emitter on UAE date farms because they resist clogging in saline well water (`10–15+ dS/m`), which is why our MVP uses the 10-liter bucket timer ([Al-Muaini et al., 2019](#research--legal-citations)). However, modernized UAE farms also use **surface and subsurface drip irrigation** lines promoted under ADAFSA water-efficiency frameworks—so for drip-equipped farms we tailor setup directly to dripper emitter flow (`L/hr` × emitters per palm).
+- **Per-Farm Workflow Study & `0 AED` Ongoing Cost:** Before distributing SAQI 55 in production, we plan to study each participating farm's daily valve routine on-site, tailor calibration to its layout, and assist with one-time initial setup, after which the system runs indefinitely at **0 AED** recurring cost.
+- **Bubblers vs. Drippers (UAE Field Reality):** High-flow basin bubblers (*فوارات*) are historically the most common emitter on UAE date farms because they resist clogging in saline well water (`10–15+ dS/m`), which is why our MVP uses the 10-liter bucket timer ([Al-Muaini et al., 2019](#research--legal-citations)). Modernized UAE farms also use **surface and subsurface drip irrigation** lines promoted under ADAFSA water-efficiency programs, so for drip-equipped farms we tailor setup directly to dripper emitter flow (`L/hr` × emitters per palm).
 - **Intentional MVP Simplicity & Agency Service Model:** Extra flow-rate menus were intentionally excluded from this MVP to keep the worker screen fast and clutter-free. Because the source code is open, an agricultural agency or local service team can adopt the repo and provide custom per-farm setup as an onboarding service.
-- **Google Play & Apple App Store Roadmap:** SAQI 55 ships today as an instant zero-install Web PWA, and our next milestone is meeting farmers in the field to shape a generalized native release for **Google Play** and the **Apple App Store**—using active developer accounts our team already holds on both platforms for other projects.
+- **Google Play & Apple App Store Roadmap:** SAQI 55 ships today as an instant zero-install Web PWA, and our next milestone is meeting farmers in the field to shape a generalized native release for **Google Play** and the **Apple App Store**, using active developer accounts our team already holds on both platforms for other projects.
 
 <div align="center">
 <img src="./assets/readme/04-wave-divider.svg" alt="" width="100%" />
@@ -129,12 +129,12 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 ## Deployment & Files
 
 **Pure Static Netlify Deployment (No Backend / No Render Required):**
-- **Netlify Drag & Drop:** Drag this project folder straight onto [`app.netlify.com/drop`](https://app.netlify.com/drop) — [`_redirects`](./_redirects) routes `/sim` and `/app` automatically.
+- **Netlify Drag & Drop:** Drag this project folder (or `index.html`) straight onto [`app.netlify.com/drop`](https://app.netlify.com/drop). [`_redirects`](./_redirects) routes `/sim` and `/app` automatically.
 - **Netlify + GitHub:** Connect the repo with **Publish directory:** `.` and **Build command:** *(leave empty)* (configured in [`netlify.toml`](./netlify.toml)).
 
 ```text
 Saqi-55/
-├── index.html                  # Static SPA entry (/sim and /app)
+├── index.html                  # Standalone-ready unified entry (synced via npm run build)
 ├── manifest.webmanifest        # Mobile PWA manifest
 ├── sw.js                       # Offline Service Worker
 ├── netlify.toml / _redirects   # Zero-build static Netlify routing
@@ -145,18 +145,20 @@ Saqi-55/
 ├── data/al-dhafra-2025-et0.json# Offline 365-day Al Dhafra ET0 fallback
 ├── styles/                     # theme.css, app.css, game.css
 ├── src/
-│   ├── main.js                 # Route switch (/sim, /app) & SFX mute
+│   ├── main.js                 # Welcome chooser, mode switch & citations modal
+│   ├── citationsView.js        # Open data, research DOIs, assumptions & limits
 │   ├── science/                # irrigationModel.js, weatherService.js, penOcr.js
 │   ├── audio/                  # soundEffects.js, voiceGuide.js
-│   ├── app/                    # Farmer Mobile PWA tabs (Setup, Salt, Today)
+│   ├── app/                    # Farmer PWA (Setup modal, Salt Pen, Valve Timer)
 │   └── game/                   # 2D Canvas art, particles, widget & results
-├── scripts/                    # Local-only preview server & file checker
+├── scripts/                    # Local preview server & index.html build sync
 └── tests/                      # Local Node unit tests (irrigationModel.test.mjs)
 ```
 
 ```bash
-npm start      # Optional local preview at http://127.0.0.1:4173
-npm test       # Optional local unit tests
+npm start      # Local preview at http://127.0.0.1:4173
+npm run build  # Verify files & sync standalone index.html
+npm test       # Run unit tests
 ```
 
 <div align="center">
@@ -185,4 +187,4 @@ npm test       # Optional local unit tests
 <br/>
 
 > [!NOTE]
-> **Student Team Note:** We are students, not agricultural scientists or hydrologists. We do not claim deep personal expertise over every empirical soil-salinity constant—instead, every number and equation above was taken directly from the cited UAE date-palm research ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 guidelines ([Allen et al., 1998](#research--legal-citations)) and cross-checked across multiple sources.
+> **Student Team Note:** We are students, not agricultural scientists or hydrologists. We do not claim deep personal expertise over every empirical soil-salinity constant; instead, every number and equation above was taken directly from the cited UAE date-palm research ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 guidelines ([Allen et al., 1998](#research--legal-citations)) and cross-checked across multiple sources.

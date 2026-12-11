@@ -24,7 +24,6 @@ const server = http.createServer((req, res) => {
   let safePath = path.normalize(decodeURIComponent(rawUrl)).replace(/^(\.\.[/\\])+/, '');
   let fullPath = path.join(ROOT, safePath);
 
-  // SPA routing for /, /app, /sim
   if (!fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
     const indexCandidate = path.join(fullPath, 'index.html');
     if (fs.existsSync(indexCandidate)) {
@@ -50,7 +49,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`SAQI 55 running at http://127.0.0.1:${PORT}`);
-  console.log(`  • Game & Simulation: http://127.0.0.1:${PORT}/sim`);
-  console.log(`  • Farmer Mobile PWA: http://127.0.0.1:${PORT}/app`);
+  console.log(`SAQI 55 preview server listening at http://127.0.0.1:${PORT}`);
 });

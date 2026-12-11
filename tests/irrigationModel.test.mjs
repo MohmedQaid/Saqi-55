@@ -83,7 +83,6 @@ test('Sweet-water dilution mixing ratio activates when ECw exceeds threshold and
   });
 
   assert.equal(mix.safetyMode, 'mixing_active');
-  // R_sweet = (20 - 15) / (20 - 0.5) = 5 / 19.5 = 0.256 -> 26%
   assert.equal(mix.sweetWaterMixPercent, 26);
 
   const offshootAlert = calculateDailyIrrigation({

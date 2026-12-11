@@ -1,22 +1,13 @@
-const MUTE_STORAGE_KEY = 'saqi55_sfx_muted_v1';
-
 class SoundEffectsEngine {
   constructor() {
     this.ctx = null;
-    this.muted = false;
     this.bubblerNode = null;
     this.bucketFillNodes = null;
     this.noiseBuffer = null;
-
-    try {
-      this.muted = localStorage.getItem(MUTE_STORAGE_KEY) === '1';
-    } catch {
-      this.muted = false;
-    }
   }
 
   ensureContext() {
-    if (this.muted || typeof window === 'undefined') return null;
+    if (typeof window === 'undefined') return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
 
@@ -50,26 +41,6 @@ class SoundEffectsEngine {
       b6 = white * 0.115926;
     }
     return buffer;
-  }
-
-  setMuted(nextMuted) {
-    this.muted = Boolean(nextMuted);
-    try {
-      localStorage.setItem(MUTE_STORAGE_KEY, this.muted ? '1' : '0');
-    } catch {}
-    if (this.muted) {
-      this.stopBubblers();
-      this.stopBucketFill();
-    }
-    return this.muted;
-  }
-
-  toggleMuted() {
-    return this.setMuted(!this.muted);
-  }
-
-  isMuted() {
-    return this.muted;
   }
 
   playTap() {

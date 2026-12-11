@@ -1,66 +1,290 @@
 const INK = '#14281D';
 
-function lerpColor(hexA, hexB, t) {
-  const c = Math.min(1, Math.max(0, t));
-  const a = Number.parseInt(hexA.slice(1), 16);
-  const b = Number.parseInt(hexB.slice(1), 16);
-  const r = Math.round(((a >> 16) & 255) * (1 - c) + ((b >> 16) & 255) * c);
-  const g = Math.round(((a >> 8) & 255) * (1 - c) + ((b >> 8) & 255) * c);
-  const bl = Math.round((a & 255) * (1 - c) + (b & 255) * c);
-  return `rgb(${r}, ${g}, ${bl})`;
+function parseRgb(col) {
+  if (col.startsWith('#')) {
+    const n = Number.parseInt(col.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const m = col.match(/\d+/g);
+  return m ? [Number(m[0]), Number(m[1]), Number(m[2])] : [245, 238, 224];
 }
 
-export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
+function lerpColor(colA, colB, t) {
+  const c = Math.min(1, Math.max(0, t));
+  const [r1, g1, b1] = parseRgb(colA);
+  const [r2, g2, b2] = parseRgb(colB);
+  const r = Math.round(r1 * (1 - c) + r2 * c).toString(16).padStart(2, '0');
+  const g = Math.round(g1 * (1 - c) + g2 * c).toString(16).padStart(2, '0');
+  const bl = Math.round(b1 * (1 - c) + b2 * c).toString(16).padStart(2, '0');
+  return `#${r}${g}${bl}`;
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+export function computeCelestialState(
+  progress0to1 = 0,
+  isSimulatingYear = false,
+  simMode = 'level1'
+) {
+  if (!isSimulatingYear) {
+    return {
+      cycleIndex: 0,
+      cyclePhase: 0.14,
+      sunT: 0.22,
+      sunAlpha: 1,
+      moonT: null,
+      moonAlpha: 0,
+      nightFactor: 0,
+      twilightFactor: 0,
+      workerAlpha: 1,
+      valveOpen: false,
+      reachingValve: false,
+      valveTurnDir: 0,
+      valveBadge: null
+    };
+  }
+
+  const clamped = Math.min(0.9999, Math.max(0, progress0to1));
+  const rawCycles = Math.min(2.9999, Math.max(0, 4.6 * clamped - 1.6 * clamped * clamped));
+  const cycleIndex = Math.min(2, Math.floor(rawCycles));
+  const cyclePhase = rawCycles - Math.floor(rawCycles);
+
+  let sunT = null;
+  if (cyclePhase >= 0.88) {
+    sunT = (cyclePhase - 0.88) / 0.74;
+  } else if (cyclePhase <= 0.62) {
+    sunT = (cyclePhase + 0.12) / 0.74;
+  }
+  const sunAlpha =
+    sunT !== null ? Math.min(1, Math.max(0, Math.sin(sunT * Math.PI) * 3.2)) : 0;
+
+  let moonT = null;
+  if (cyclePhase >= 0.57 && cyclePhase <= 0.95) {
+    moonT = (cyclePhase - 0.57) / 0.38;
+  }
+  const moonAlpha =
+    moonT !== null ? Math.min(1, Math.max(0, Math.sin(moonT * Math.PI) * 3.0)) : 0;
+
+  let nightFactor = 0;
+  if (cyclePhase >= 0.52 && cyclePhase < 0.68) {
+    nightFactor = (1 - Math.cos(((cyclePhase - 0.52) / 0.16) * Math.PI)) / 2;
+  } else if (cyclePhase >= 0.68 && cyclePhase < 0.84) {
+    nightFactor = 1;
+  } else if (cyclePhase >= 0.84) {
+    nightFactor = (1 + Math.cos(((cyclePhase - 0.84) / 0.16) * Math.PI)) / 2;
+  }
+
+  const twilightFactor = Math.sin(nightFactor * Math.PI);
+
+  const closeStart = simMode === 'level1' ? 0.36 : 0.31;
+  const closeEnd = closeStart + 0.08;
+  const holdClosedEnd = closeEnd + 0.04;
+  const fadeOutEnd = holdClosedEnd + 0.085;
+
+  let workerAlpha = 0;
+  let valveOpen = false;
+  let reachingValve = false;
+  let valveTurnDir = 0;
+  let valveBadge = null;
+
+  if (cyclePhase < 0.075) {
+    workerAlpha = smoothstep(0.0, 0.075, cyclePhase);
+  } else if (cyclePhase < 0.155) {
+    workerAlpha = 1;
+    valveOpen = true;
+    reachingValve = true;
+    valveTurnDir = 1;
+    valveBadge = 'OPENING';
+  } else if (cyclePhase < closeStart) {
+    workerAlpha = 1;
+    valveOpen = true;
+    valveBadge = 'OPEN';
+  } else if (cyclePhase < closeEnd) {
+    workerAlpha = 1;
+    valveOpen = false;
+    reachingValve = true;
+    valveTurnDir = -1;
+    valveBadge = 'CLOSING';
+  } else if (cyclePhase < holdClosedEnd) {
+    workerAlpha = 1;
+    valveOpen = false;
+    valveBadge = 'CLOSED';
+  } else if (cyclePhase < fadeOutEnd) {
+    workerAlpha = 1 - smoothstep(holdClosedEnd, fadeOutEnd, cyclePhase);
+    valveOpen = false;
+    valveBadge = cyclePhase < holdClosedEnd + 0.045 ? 'CLOSED' : null;
+  }
+
+  return {
+    cycleIndex,
+    cyclePhase,
+    sunT,
+    sunAlpha,
+    moonT,
+    moonAlpha,
+    nightFactor,
+    twilightFactor,
+    workerAlpha,
+    valveOpen,
+    reachingValve,
+    valveTurnDir,
+    valveBadge
+  };
+}
+
+const STAR_COORDS = [
+  [0.08, 0.10, 1.4],
+  [0.16, 0.21, 1.1],
+  [0.23, 0.08, 1.7],
+  [0.31, 0.17, 1.2],
+  [0.39, 0.07, 1.5],
+  [0.45, 0.23, 1.1],
+  [0.53, 0.11, 1.6],
+  [0.61, 0.19, 1.2],
+  [0.68, 0.09, 1.5],
+  [0.75, 0.22, 1.1],
+  [0.84, 0.12, 1.4],
+  [0.92, 0.20, 1.2]
+];
+
+export function drawUaeDesertBackdrop(
+  ctx,
+  w,
+  h,
+  {
+    time,
+    et0 = 6.4,
+    simProgress = 0,
+    isSimulatingYear = false,
+    simMode = 'level1'
+  }
+) {
   const heatRatio = Math.min(1, Math.max(0, (et0 - 3.2) / 8.0));
+  const celestial = computeCelestialState(simProgress, isSimulatingYear, simMode);
+  const { sunT, sunAlpha, moonT, moonAlpha, nightFactor, twilightFactor } = celestial;
+
+  let skyTop = lerpColor('#FCF9F2', '#FBF2E1', heatRatio);
+  let skyMid = lerpColor('#F7EFE0', '#F5E4C3', heatRatio);
+  let skyBot = lerpColor('#EFE2C8', '#ECD2A4', heatRatio);
+
+  if (twilightFactor > 0.01) {
+    skyMid = lerpColor(skyMid, '#EBC49F', twilightFactor * 0.45);
+    skyBot = lerpColor(skyBot, '#E5A87E', twilightFactor * 0.58);
+  }
+  if (nightFactor > 0.01) {
+    skyTop = lerpColor(skyTop, '#1A2D3F', nightFactor);
+    skyMid = lerpColor(skyMid, '#263F54', nightFactor);
+    skyBot = lerpColor(skyBot, '#38546B', nightFactor);
+  }
 
   const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.56);
-  skyGrad.addColorStop(0, lerpColor('#FCF9F2', '#FBF2E1', heatRatio));
-  skyGrad.addColorStop(0.65, lerpColor('#F7EFE0', '#F5E4C3', heatRatio));
-  skyGrad.addColorStop(1, lerpColor('#EFE2C8', '#ECD2A4', heatRatio));
+  skyGrad.addColorStop(0, skyTop);
+  skyGrad.addColorStop(0.65, skyMid);
+  skyGrad.addColorStop(1, skyBot);
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, h);
 
-  const sunX = w * 0.13;
-  const sunY = h * 0.16;
-  const sunR = 18 + heatRatio * 5;
-  ctx.save();
-  ctx.fillStyle = `rgba(246, 203, 114, ${0.18 + heatRatio * 0.16})`;
-  ctx.beginPath();
-  ctx.arc(sunX, sunY, sunR + 11, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = lerpColor('#FCE9B8', '#F7C55F', heatRatio);
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  if (heatRatio > 0.4) {
-    ctx.strokeStyle = `rgba(205, 146, 62, ${(heatRatio - 0.4) * 0.34})`;
-    ctx.lineWidth = 1.4;
-    for (let row = 0; row < 2; row++) {
-      const yBase = h * (0.37 + row * 0.045);
+  if (nightFactor > 0.16) {
+    ctx.save();
+    for (let i = 0; i < STAR_COORDS.length; i++) {
+      const [sx, sy, sr] = STAR_COORDS[i];
+      const twinkle = 0.55 + 0.45 * Math.sin(time * 3.4 + i * 1.9);
+      ctx.fillStyle = `rgba(253, 246, 216, ${(nightFactor * 0.85 * twinkle).toFixed(3)})`;
       ctx.beginPath();
-      for (let x = 24; x < w - 24; x += 14) {
-        const wy = yBase + Math.sin(x * 0.045 + time * 3.0 + row * 1.7) * 2.2;
-        if (x === 24) ctx.moveTo(x, wy);
-        else ctx.lineTo(x, wy);
-      }
-      ctx.stroke();
+      ctx.arc(w * sx, h * sy, sr, 0, Math.PI * 2);
+      ctx.fill();
     }
+    ctx.restore();
   }
-  ctx.restore();
 
-  drawEditorialCloud(ctx, ((w * 0.27 + time * 4.2) % (w + 140)) - 70, h * 0.14, 0.9);
-  drawEditorialCloud(ctx, ((w * 0.82 + time * 2.8) % (w + 140)) - 70, h * 0.16, 1.05);
-  drawDistantFalcon(ctx, w * 0.46 + Math.sin(time * 0.4) * 18, h * 0.18, 0.8, time);
-  drawDistantFalcon(ctx, w * 0.49 + Math.sin(time * 0.4) * 18, h * 0.205, 0.58, time + 0.8);
+  if (sunT !== null && sunAlpha > 0.01) {
+    const sunX = w * (0.07 + sunT * 0.62);
+    const sunY = h * (0.50 - Math.sin(sunT * Math.PI) * 0.35);
+    const sunR = 18 + heatRatio * 4;
+    const horizonWarmth = 1 - Math.sin(sunT * Math.PI);
+    ctx.save();
+    ctx.globalAlpha = sunAlpha;
+    ctx.fillStyle = `rgba(246, 193, 104, ${(0.2 + heatRatio * 0.14) * (1 - nightFactor * 0.6)})`;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR + 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    const baseSunHex = lerpColor('#FCE9B8', '#F7C55F', heatRatio);
+    ctx.fillStyle = lerpColor(baseSunHex, '#F29B58', horizonWarmth * 0.55);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (heatRatio > 0.4 && nightFactor < 0.2) {
+      ctx.strokeStyle = `rgba(205, 146, 62, ${(heatRatio - 0.4) * 0.32 * (1 - nightFactor * 4)})`;
+      ctx.lineWidth = 1.4;
+      for (let row = 0; row < 2; row++) {
+        const yBase = h * (0.37 + row * 0.045);
+        ctx.beginPath();
+        for (let x = 24; x < w - 24; x += 14) {
+          const wy = yBase + Math.sin(x * 0.045 + time * 3.0 + row * 1.7) * 2.2;
+          if (x === 24) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  if (moonT !== null && moonAlpha > 0.01) {
+    const moonX = w * (0.10 + moonT * 0.56);
+    const moonY = h * (0.50 - Math.sin(moonT * Math.PI) * 0.34);
+    const moonR = 16;
+    ctx.save();
+    ctx.globalAlpha = moonAlpha;
+    ctx.fillStyle = `rgba(245, 238, 205, ${(0.18 * nightFactor).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR + 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FDF6D8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, Math.PI * 0.22, Math.PI * 1.58, false);
+    ctx.arc(moonX + 6.5, moonY - 3.5, moonR * 0.84, Math.PI * 1.48, Math.PI * 0.34, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawEditorialCloud(
+    ctx,
+    ((w * 0.27 + time * 4.2) % (w + 140)) - 70,
+    h * 0.14,
+    0.9,
+    nightFactor
+  );
+  drawEditorialCloud(
+    ctx,
+    ((w * 0.82 + time * 2.8) % (w + 140)) - 70,
+    h * 0.16,
+    1.05,
+    nightFactor
+  );
+  if (nightFactor < 0.45) {
+    drawDistantFalcon(ctx, w * 0.46 + Math.sin(time * 0.4) * 18, h * 0.18, 0.8, time);
+    drawDistantFalcon(ctx, w * 0.49 + Math.sin(time * 0.4) * 18, h * 0.205, 0.58, time + 0.8);
+  }
 
   const farDuneY = h * 0.45;
   ctx.save();
-  ctx.fillStyle = '#E7CFA3';
+  let farDuneCol = lerpColor('#E7CFA3', '#D9A77D', twilightFactor * 0.38);
+  farDuneCol = lerpColor(farDuneCol, '#496070', nightFactor);
+  ctx.fillStyle = farDuneCol;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
@@ -74,7 +298,9 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(181, 137, 74, 0.26)';
+  ctx.fillStyle = nightFactor > 0.5
+    ? 'rgba(20, 38, 52, 0.28)'
+    : 'rgba(181, 137, 74, 0.26)';
   ctx.beginPath();
   ctx.moveTo(w * 0.18, farDuneY - 8);
   ctx.quadraticCurveTo(w * 0.29, farDuneY + 2, w * 0.38, farDuneY + 4);
@@ -92,9 +318,11 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   drawDistantDetailedPalm(ctx, fortX + 64, fortBaseY + 11, 0.54, time + 1.2);
   drawDistantDetailedPalm(ctx, w * 0.12, midDuneY + 4, 0.46, time + 2.1);
 
-  drawAlDhafraFortComplex(ctx, fortX, fortBaseY, time);
+  drawAlDhafraFortComplex(ctx, fortX, fortBaseY, time, nightFactor);
 
-  ctx.fillStyle = '#EFE1C2';
+  let midDuneCol = lerpColor('#EFE1C2', '#DFB690', twilightFactor * 0.34);
+  midDuneCol = lerpColor(midDuneCol, '#566D7D', nightFactor);
+  ctx.fillStyle = midDuneCol;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -108,12 +336,27 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.stroke();
 
   const farmTopY = h * 0.565;
-  drawFarmBoundaryWall(ctx, w, farmTopY);
+  drawFarmBoundaryWall(ctx, w, farmTopY, nightFactor);
 
+  const sandTop = lerpColor(
+    lerpColor('#ECDCB9', '#DDB792', twilightFactor * 0.32),
+    '#5E7483',
+    nightFactor
+  );
+  const sandMid = lerpColor(
+    lerpColor('#E4CFA4', '#D3A982', twilightFactor * 0.32),
+    '#526877',
+    nightFactor
+  );
+  const sandBot = lerpColor(
+    lerpColor('#D8BE8D', '#C69A73', twilightFactor * 0.32),
+    '#465A68',
+    nightFactor
+  );
   const sandGrad = ctx.createLinearGradient(0, farmTopY, 0, h);
-  sandGrad.addColorStop(0, '#ECDCB9');
-  sandGrad.addColorStop(0.55, '#E4CFA4');
-  sandGrad.addColorStop(1, '#D8BE8D');
+  sandGrad.addColorStop(0, sandTop);
+  sandGrad.addColorStop(0.55, sandMid);
+  sandGrad.addColorStop(1, sandBot);
   ctx.fillStyle = sandGrad;
   ctx.fillRect(0, farmTopY, w, h - farmTopY);
 
@@ -179,11 +422,11 @@ export function drawUaeDesertBackdrop(ctx, w, h, { time, et0 = 6.4 }) {
   ctx.restore();
 }
 
-function drawEditorialCloud(ctx, x, y, scale = 1) {
+function drawEditorialCloud(ctx, x, y, scale = 1, nightFactor = 0) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  ctx.fillStyle = '#FCFBF6';
+  ctx.fillStyle = lerpColor('#FCFBF6', '#5F778A', nightFactor);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
@@ -221,10 +464,10 @@ function drawDistantFalcon(ctx, x, y, scale, time) {
   ctx.restore();
 }
 
-function drawFarmBoundaryWall(ctx, w, y) {
+function drawFarmBoundaryWall(ctx, w, y, nightFactor = 0) {
   ctx.save();
   const wallH = 11;
-  ctx.fillStyle = '#F3EAD7';
+  ctx.fillStyle = lerpColor('#F3EAD7', '#687E8E', nightFactor);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.7;
   ctx.fillRect(0, y - wallH, w, wallH);
@@ -235,19 +478,19 @@ function drawFarmBoundaryWall(ctx, w, y) {
 
   const step = Math.max(72, w / 11);
   for (let px = 28; px < w; px += step) {
-    ctx.fillStyle = '#FAF4E6';
+    ctx.fillStyle = lerpColor('#FAF4E6', '#748A9A', nightFactor);
     ctx.fillRect(px - 4, y - wallH - 3, 8, wallH + 3);
     ctx.strokeRect(px - 4, y - wallH - 3, 8, wallH + 3);
   }
   ctx.restore();
 }
 
-function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
+function drawAlDhafraFortComplex(ctx, cx, baseY, time, nightFactor = 0) {
   ctx.save();
   const towerH = 72;
   const topY = baseY - towerH;
 
-  ctx.fillStyle = '#F7F2E4';
+  ctx.fillStyle = lerpColor('#F7F2E4', '#718696', nightFactor);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
@@ -319,7 +562,7 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
   ctx.closePath();
   ctx.stroke();
 
-  ctx.fillStyle = '#FCF9F2';
+  ctx.fillStyle = lerpColor('#FCF9F2', '#7D92A2', nightFactor);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -373,7 +616,7 @@ function drawAlDhafraFortComplex(ctx, cx, baseY, time) {
     ctx.fill();
   }
 
-  ctx.fillStyle = '#DFECE6';
+  ctx.fillStyle = nightFactor > 0.38 ? lerpColor('#DFECE6', '#FAD57D', nightFactor) : '#DFECE6';
   for (const wx of [cx - 9.5, cx + 9.5]) {
     ctx.beginPath();
     ctx.arc(wx, topY + 26, 3.2, Math.PI, 0);
@@ -460,6 +703,7 @@ export function drawWellValveAndPipeline(
     pipeY,
     valveOpen,
     valveAngle = 0,
+    valveBadge = null,
     cumM3 = 0,
     quotaM3 = 6000,
     highlightValve = false,
@@ -625,7 +869,55 @@ export function drawWellValveAndPipeline(
   ctx.stroke();
   ctx.restore();
 
-  if (!highlightValve) {
+  if (valveBadge === 'OPENING' || valveBadge === 'CLOSING') {
+    const isOpening = valveBadge === 'OPENING';
+    ctx.save();
+    ctx.translate(valveX, pipeY - 23);
+    ctx.strokeStyle = isOpening ? '#0B6B43' : '#C41E2E';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    const baseRot = valveAngle * 0.7;
+    for (const offset of [0, Math.PI]) {
+      const startA = baseRot + offset;
+      const endA = startA + 1.05;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16.5, startA, endA);
+      ctx.stroke();
+      const tipAngle = isOpening ? endA : startA;
+      const dirSign = isOpening ? 1 : -1;
+      const tx = Math.cos(tipAngle) * 16.5;
+      const ty = Math.sin(tipAngle) * 16.5;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(
+        tx - Math.cos(tipAngle - dirSign * 0.65) * 4.2,
+        ty - Math.sin(tipAngle - dirSign * 0.65) * 4.2
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (valveBadge) {
+    const isOpenTag = valveBadge === 'OPENING' || valveBadge === 'OPEN';
+    const tagText = isOpenTag ? '● VALVE OPEN' : '● VALVE CLOSED';
+    const tagX = Math.max(54, valveX);
+    const tagY = pipeY - 47;
+    ctx.save();
+    ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
+    const tw = ctx.measureText(tagText).width + 12;
+    ctx.fillStyle = isOpenTag ? '#E7F6EE' : '#FCE8EA';
+    ctx.strokeStyle = isOpenTag ? '#0B6B43' : '#C41E2E';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(tagX - tw / 2, tagY - 8.5, tw, 15, 7.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isOpenTag ? '#0B6B43' : '#C41E2E';
+    ctx.textAlign = 'center';
+    ctx.fillText(tagText, tagX, tagY + 2);
+    ctx.restore();
+  } else if (!highlightValve) {
     const valveLabelX = valveX - 6;
     const valveLabelY = pipeY - 46;
     ctx.strokeStyle = 'rgba(20, 40, 29, 0.4)';
@@ -1067,11 +1359,16 @@ export function drawFarmWorker(
     walkPhase = 0,
     isWalking = false,
     measuringProgress = null,
-    holdingSaltPen = false
+    holdingSaltPen = false,
+    reachingValve = false,
+    crankAngle = 0,
+    alpha = 1
   }
 ) {
+  if (alpha <= 0.01) return;
   ctx.save();
-  ctx.translate(x, y);
+  ctx.globalAlpha = Math.min(1, Math.max(0, alpha));
+  ctx.translate(x, y + (1 - alpha) * 3.5);
 
   const bob = isWalking ? Math.abs(Math.sin(walkPhase)) * 2.4 : 0;
   const stride = isWalking ? Math.sin(walkPhase) * 7.5 : 0;
@@ -1177,8 +1474,12 @@ export function drawFarmWorker(
   ctx.stroke();
 
   const reachOut = measuringProgress !== null || holdingSaltPen;
-  const frontHandX = reachOut ? 12 : 4 - (isWalking ? stride * 0.6 : -2);
-  const frontHandY = reachOut ? -26 : -23;
+  let frontHandX = reachOut ? 12 : 4 - (isWalking ? stride * 0.6 : -2);
+  let frontHandY = reachOut ? -26 : -23;
+  if (reachingValve) {
+    frontHandX = 9.5 + Math.cos(crankAngle * 1.8) * 1.8;
+    frontHandY = -47 + Math.sin(crankAngle * 1.8) * 2.8;
+  }
 
   ctx.strokeStyle = INK;
   ctx.lineWidth = 5.6;

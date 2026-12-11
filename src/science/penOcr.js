@@ -161,8 +161,6 @@ export async function analyzeSaltPenImage(imageSource) {
   const padY = Math.round(cropH * 0.10);
   const innerW = cropW - padX * 2;
   const innerH = cropH - padY * 2;
-
-  // Exclude rightmost 22% containing the small "mS/cm" unit suffix
   const scanW = Math.round(innerW * 0.78);
   const colCounts = new Uint16Array(scanW);
   for (let x = 0; x < scanW; x++) {

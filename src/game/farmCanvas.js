@@ -1,4 +1,5 @@
 import {
+  computeCelestialState,
   drawUaeDesertBackdrop,
   drawWellValveAndPipeline,
   drawHeroDatePalmAndBubbler,
@@ -35,7 +36,9 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
   let footstepTimer = 0;
   let windSoundTimer = 4.5;
   let lastNearBubbler = null;
+  let prevSimValveOpen = false;
 
+  const BUCKET_MEASURE_DURATION_SEC = 5.0;
   const SALT_DIP_DURATION_SEC = 2.4;
 
   const world = {
@@ -45,6 +48,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     isWalking: false,
     walkPhase: 0,
     moveDirInput: 0,
+    displayWorkerAlpha: 1,
 
     wellNormX: 0.07,
     valveNormX: 0.21,
@@ -59,6 +63,10 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     saltCrust: 0.05,
     stressLevel: 0.0,
     dayOfYear: 1,
+    smoothProgress: 0,
+    simSpeed: 1,
+    isSimulatingYear: false,
+    simMode: 'level1',
 
     interactionMode: 'none',
     measureElapsedSec: 0,
@@ -95,8 +103,15 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
   resize();
 
   function setWorldState(patch) {
+    const wasSimulating = world.isSimulatingYear;
     Object.assign(world, patch);
-    if (patch.valveOpen !== undefined) {
+    if (world.isSimulatingYear && !wasSimulating) {
+      prevSimValveOpen = false;
+      world.displayWorkerAlpha = 0;
+    } else if (!world.isSimulatingYear && wasSimulating) {
+      prevSimValveOpen = false;
+      sfx.stopBubblers();
+    } else if (!world.isSimulatingYear && patch.valveOpen !== undefined) {
       if (patch.valveOpen) {
         sfx.startBubblers((patch.flowIntensity ?? world.flowIntensity) > 1.15);
       } else {
@@ -173,14 +188,10 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
   }
 
   function triggerSeasonalSaltFlash({ ecwDsm, week }) {
-    world.targetNormX = getFirstBubblerNormX() - 0.03;
-    world.workerNormX = getFirstBubblerNormX() - 0.03;
-    world.facing = 1;
-    world.holdingSaltPen = true;
     world.seasonalFlashEcw = ecwDsm;
     world.seasonalFlashLabel = `WEEK ${week} SALT CHECK`;
-    world.seasonalFlashDuration = 0.78;
-    world.seasonalFlashTimer = 0.78;
+    world.seasonalFlashDuration = 0.92;
+    world.seasonalFlashTimer = 0.92;
     sfx.playSoftSaltTick();
   }
 
@@ -264,27 +275,65 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       }
     }
 
+    if (world.isSimulatingYear) {
+      const targetProgress = Math.min(1, Math.max(0, (world.dayOfYear - 1) / 364));
+      const nominalRate = (world.simSpeed === 3 ? 60 : 20) / 364;
+      const drift = targetProgress - world.smoothProgress;
+      const nextProg =
+        world.smoothProgress + nominalRate * dt + drift * Math.min(1, dt * 6);
+      world.smoothProgress = Math.min(1, Math.max(world.smoothProgress, nextProg));
+    }
+
+    const celestial = computeCelestialState(
+      world.smoothProgress,
+      world.isSimulatingYear,
+      world.simMode
+    );
+
     const speedNorm = 0.28;
-    if (world.interactionMode === 'measuring_10s') {
+    if (world.isSimulatingYear) {
+      world.isWalking = false;
+      world.valveOpen = celestial.valveOpen;
+      world.displayWorkerAlpha = celestial.workerAlpha;
+
+      if (celestial.valveOpen !== prevSimValveOpen) {
+        prevSimValveOpen = celestial.valveOpen;
+        sfx.playValveTurn(celestial.valveOpen);
+        if (celestial.valveOpen) {
+          sfx.startBubblers(world.flowIntensity > 1.15);
+        } else {
+          sfx.stopBubblers();
+        }
+      }
+
+      if (celestial.valveTurnDir !== 0) {
+        world.valveAngle += celestial.valveTurnDir * dt * 7.2;
+      }
+    } else if (world.interactionMode === 'measuring_10s') {
+      world.displayWorkerAlpha = Math.min(1, world.displayWorkerAlpha + dt * 4.5);
       world.isWalking = false;
       world.measureElapsedSec += dt;
-      const progress = Math.min(1, world.measureElapsedSec / 10.0);
+      if (world.measureElapsedSec < 0.8) {
+        world.valveAngle += dt * 5.0;
+      }
+      const progress = Math.min(1, world.measureElapsedSec / BUCKET_MEASURE_DURATION_SEC);
       sfx.updateBucketFillProgress(progress);
       callbacks.onMeasureProgress?.(world.measureElapsedSec, progress);
 
-      if (world.measureElapsedSec >= 10.0) {
+      if (world.measureElapsedSec >= BUCKET_MEASURE_DURATION_SEC) {
         sfx.stopBucketFill();
         sfx.stopBubblers();
         sfx.playMeterBeep();
         world.valveOpen = false;
         world.interactionMode = 'go_test_salt';
         callbacks.onMeasureComplete?.({
-          measuredRealSeconds: 10.0,
+          measuredRealSeconds: BUCKET_MEASURE_DURATION_SEC,
           bucketEquivalentSeconds: 40,
           flowLpm: 15.0
         });
       }
     } else if (world.interactionMode === 'measuring_salt') {
+      world.displayWorkerAlpha = Math.min(1, world.displayWorkerAlpha + dt * 4.5);
       world.isWalking = false;
       world.saltDipElapsedSec += dt;
       const pct = Math.min(1, world.saltDipElapsedSec / SALT_DIP_DURATION_SEC);
@@ -296,6 +345,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
         callbacks.onSaltPenSampled?.({ ecwDsm: world.saltDipTargetEcw });
       }
     } else if (world.moveDirInput !== 0) {
+      world.displayWorkerAlpha = Math.min(1, world.displayWorkerAlpha + dt * 4.5);
       world.workerNormX = Math.min(
         0.93,
         Math.max(0.11, world.workerNormX + world.moveDirInput * speedNorm * dt)
@@ -304,6 +354,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       world.facing = world.moveDirInput > 0 ? 1 : -1;
       world.isWalking = true;
     } else {
+      world.displayWorkerAlpha = Math.min(1, world.displayWorkerAlpha + dt * 4.5);
       const diff = world.targetNormX - world.workerNormX;
       if (Math.abs(diff) > 0.005) {
         const step = Math.sign(diff) * Math.min(Math.abs(diff), speedNorm * dt);
@@ -338,16 +389,15 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       }
     }
 
-    if (world.valveOpen) {
-      world.valveAngle += dt * 2.4;
-    }
-
     ctx.save();
     ctx.scale(dpr, dpr);
 
     drawUaeDesertBackdrop(ctx, width, height, {
       time: elapsed,
-      et0: world.et0
+      et0: world.et0,
+      simProgress: world.smoothProgress,
+      isSimulatingYear: world.isSimulatingYear,
+      simMode: world.simMode
     });
 
     const palmScale = width < 520 ? 0.82 : 1.0;
@@ -359,6 +409,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       pipeY,
       valveOpen: world.valveOpen,
       valveAngle: world.valveAngle,
+      valveBadge: celestial.valveBadge,
       cumM3: world.cumM3,
       quotaM3: world.quotaM3,
       highlightValve: world.interactionMode === 'go_open_valve_l1',
@@ -403,7 +454,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     if (world.valveOpen) {
       if (world.interactionMode === 'measuring_10s') {
         const b0 = bubblerCoords[0];
-        const progress = Math.min(1, world.measureElapsedSec / 10.0);
+        const progress = Math.min(1, world.measureElapsedSec / BUCKET_MEASURE_DURATION_SEC);
         particles.spawnBucketSplash(b0.x + 10, basinY + 3 - progress * 18);
       } else {
         particles.spawnBubblerDrops(bubblerCoords, world.flowIntensity);
@@ -418,13 +469,49 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     });
     particles.draw(ctx);
 
+    if (world.isSimulatingYear) {
+      drawFarmWorker(ctx, {
+        x: world.valveNormX * width + 20,
+        y: pipeY + 25,
+        facing: -1,
+        walkPhase: 0,
+        isWalking: false,
+        measuringProgress: null,
+        holdingSaltPen: false,
+        reachingValve: celestial.reachingValve,
+        crankAngle: world.valveAngle,
+        alpha: world.displayWorkerAlpha
+      });
+    } else if (world.workerNormX > -0.04) {
+      drawFarmWorker(ctx, {
+        x: world.workerNormX * width,
+        y: groundWalkY,
+        facing: world.facing,
+        walkPhase: world.walkPhase,
+        isWalking: world.isWalking,
+        measuringProgress:
+          world.interactionMode === 'measuring_10s'
+            ? Math.min(1, world.measureElapsedSec / BUCKET_MEASURE_DURATION_SEC)
+            : null,
+        holdingSaltPen: world.holdingSaltPen,
+        reachingValve: false,
+        crankAngle: 0,
+        alpha: world.displayWorkerAlpha
+      });
+    }
+
+    if (celestial.nightFactor > 0.02) {
+      ctx.fillStyle = `rgba(16, 34, 52, ${(celestial.nightFactor * 0.24).toFixed(3)})`;
+      ctx.fillRect(0, height * 0.44, width, height * 0.56);
+    }
+
     if (world.interactionMode === 'measuring_10s' && bubblerCoords[0]) {
       const b0 = bubblerCoords[0];
       drawTenLiterBucketMeasurement(ctx, {
         bubblerX: b0.x,
         basinY,
         nozzleY: b0.nozzleY,
-        progress0to1: Math.min(1, world.measureElapsedSec / 10.0)
+        progress0to1: Math.min(1, world.measureElapsedSec / BUCKET_MEASURE_DURATION_SEC)
       });
     }
 
@@ -438,31 +525,22 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
         targetEcwDsm: world.saltDipTargetEcw,
         weekLabel: 'WEEK 1 SALT PEN'
       });
-    } else if (world.seasonalFlashTimer > 0 && bubblerCoords[0]) {
+    } else if (
+      world.seasonalFlashTimer > 0 &&
+      celestial.nightFactor < 0.25 &&
+      bubblerCoords[0]
+    ) {
       const b0 = bubblerCoords[0];
       const elapsedFlash = world.seasonalFlashDuration - world.seasonalFlashTimer;
       drawSaltPenDipAnimation(ctx, {
         bubblerX: b0.x,
         basinY,
         nozzleY: b0.nozzleY,
-        progress0to1: Math.min(1, elapsedFlash / 0.28),
+        progress0to1: Math.min(1, elapsedFlash / 0.24),
         targetEcwDsm: world.seasonalFlashEcw,
         weekLabel: world.seasonalFlashLabel
       });
     }
-
-    drawFarmWorker(ctx, {
-      x: world.workerNormX * width,
-      y: groundWalkY,
-      facing: world.facing,
-      walkPhase: world.walkPhase,
-      isWalking: world.isWalking,
-      measuringProgress:
-        world.interactionMode === 'measuring_10s'
-          ? Math.min(1, world.measureElapsedSec / 10.0)
-          : null,
-      holdingSaltPen: world.holdingSaltPen
-    });
 
     ctx.restore();
 
@@ -477,6 +555,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
 
   return {
     setWorldState,
+    getSmoothProgress: () => world.smoothProgress,
     walkWorkerToNormX,
     setMoveDirection,
     isWorkerNearBubbler,

@@ -9,6 +9,10 @@ export async function loadBundledAlDhafraWeather() {
   if (bundledDatasetMemory) {
     return bundledDatasetMemory;
   }
+  if (typeof window !== 'undefined' && window.__SAQI55_BUNDLED_WEATHER__) {
+    bundledDatasetMemory = window.__SAQI55_BUNDLED_WEATHER__;
+    return bundledDatasetMemory;
+  }
   try {
     const dataUrl = new URL('../../data/al-dhafra-2025-et0.json', import.meta.url);
     const res = await fetch(dataUrl);

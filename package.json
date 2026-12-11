@@ -1,7 +1,7 @@
 {
   "name": "saqi-55",
   "version": "1.0.0",
-  "description": "SAQI 55 (ساقي 55): Smart Date Palm Watering Made Simple — Mobile Farmer PWA & 2D UAE Palm Farm Simulation",
+  "description": "SAQI 55 (ساقي 55): Smart Date Palm Watering Made Simple (Mobile Farmer PWA & 2D UAE Palm Farm Simulation)",
   "type": "module",
   "scripts": {
     "start": "node scripts/dev-server.mjs",

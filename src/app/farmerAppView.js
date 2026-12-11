@@ -6,21 +6,15 @@ import {
 import { fetchLiveDailyWeather } from '../science/weatherService.js';
 import { sfx } from '../audio/soundEffects.js';
 import { stopVoiceCommand } from '../audio/voiceGuide.js';
-import { renderSetupTab } from './setupTab.js';
+import { renderSetupTab, GEAR_ICON_SVG } from './setupTab.js';
 import { renderSaltCheckTab } from './saltCheckTab.js';
 import { renderDailyCommandTab } from './dailyCommandTab.js';
 
-const APP_STATE_KEY = 'saqi55_farmer_pwa_state_v1';
-
-const GEAR_ICON_SVG = `
-  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="10" cy="10" r="2.7"></circle>
-    <path d="M16.2 12.3a1.3 1.3 0 0 0 .26 1.43l.05.05a1.58 1.58 0 1 1-2.23 2.23l-.05-.05a1.3 1.3 0 0 0-1.43-.26 1.3 1.3 0 0 0-.8 1.2v.14a1.58 1.58 0 1 1-3.16 0V17a1.3 1.3 0 0 0-.85-1.2 1.3 1.3 0 0 0-1.43.26l-.05.05a1.58 1.58 0 1 1-2.23-2.23l.05-.05a1.3 1.3 0 0 0 .26-1.43 1.3 1.3 0 0 0-1.2-.8H3.2a1.58 1.58 0 1 1 0-3.16h.14a1.3 1.3 0 0 0 1.2-.85 1.3 1.3 0 0 0-.26-1.43l-.05-.05a1.58 1.58 0 1 1 2.23-2.23l.05.05a1.3 1.3 0 0 0 1.43.26h.06a1.3 1.3 0 0 0 .79-1.2V3.2a1.58 1.58 0 1 1 3.16 0v.14a1.3 1.3 0 0 0 .8 1.2 1.3 1.3 0 0 0 1.43-.26l.05-.05a1.58 1.58 0 1 1 2.23 2.23l-.05.05a1.3 1.3 0 0 0-.26 1.43v.06a1.3 1.3 0 0 0 1.2.79h.14a1.58 1.58 0 1 1 0 3.16H17a1.3 1.3 0 0 0-1.2.8z"></path>
-  </svg>
-`;
+const APP_STATE_KEY = 'saqi55_farmer_pwa_state_v2';
 
 const DEFAULT_STATE = {
   activeTab: 'daily',
+  isSetupComplete: false,
   setupOpen: false,
   latitude: MODEL_CONSTANTS.AL_DHAFRA_COORDS.latitude,
   longitude: MODEL_CONSTANTS.AL_DHAFRA_COORDS.longitude,
@@ -67,6 +61,7 @@ export function mountFarmerApp(container) {
   let state = loadPersistedState();
   let destroyed = false;
   let cleanupCurrentTab = null;
+  let cleanupSetupModal = null;
 
   const updateState = (patch, { skipRender = false } = {}) => {
     if (destroyed) return;
@@ -100,11 +95,23 @@ export function mountFarmerApp(container) {
     });
   }
 
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape' && state.setupOpen) {
+      sfx.playTap();
+      updateState({ setupOpen: false });
+    }
+  };
+  window.addEventListener('keydown', onKeyDown);
+
   function render() {
     if (destroyed) return;
     if (cleanupCurrentTab) {
       cleanupCurrentTab();
       cleanupCurrentTab = null;
+    }
+    if (cleanupSetupModal) {
+      cleanupSetupModal();
+      cleanupSetupModal = null;
     }
 
     const flowLpm = Math.round(calculateBubblerFlowLpm(state.bucketSeconds));
@@ -114,42 +121,55 @@ export function mountFarmerApp(container) {
       <div class="pwa-shell" dir="ltr">
         <header class="pwa-topbar">
           <div class="pwa-farm-summary">
-            <span>📍 ${state.locationName}</span>
-            <span class="pwa-summary-dot">·</span>
-            <span class="num-tabular">${flowLpm} L/m</span>
-            <span class="pwa-summary-dot">·</span>
-            <span>${stageShort}</span>
+            ${
+              state.isSetupComplete
+                ? `
+              <span>📍 ${state.locationName}</span>
+              <span class="pwa-summary-dot">·</span>
+              <span class="num-tabular">${flowLpm} L/m</span>
+              <span class="pwa-summary-dot">·</span>
+              <span>${stageShort}</span>
+            `
+                : `<span style="color:var(--amber-warn);">⚠️ Setup needed first</span>`
+            }
           </div>
           <button
             type="button"
-            class="pwa-settings-btn ${state.setupOpen ? 'active' : ''}"
+            class="pwa-settings-btn ${
+              state.setupOpen ? 'active' : !state.isSetupComplete ? 'needs-setup' : ''
+            }"
             id="pwa-setup-toggle-btn"
+            aria-haspopup="dialog"
             aria-expanded="${state.setupOpen}"
             title="One-Time Farm Setup"
           >
             ${GEAR_ICON_SVG}
-            <span>${state.setupOpen ? 'Close' : 'Setup'}</span>
+            <span>Setup</span>
           </button>
         </header>
 
-        ${
-          state.setupOpen
-            ? ''
-            : `
-          <nav class="pwa-tabs" aria-label="Routine Steps">
-            <button type="button" class="pwa-tab-btn ${state.activeTab === 'salt' ? 'active' : ''}" data-tab="salt">
-              <span class="tab-step">Weekly</span>
-              <span>Salt Pen</span>
-            </button>
-            <button type="button" class="pwa-tab-btn ${state.activeTab === 'daily' ? 'active' : ''}" data-tab="daily">
-              <span class="tab-step">Daily</span>
-              <span>Valve Timer</span>
-            </button>
-          </nav>
-        `
-        }
+        <nav class="pwa-tabs" aria-label="Routine Steps">
+          <button type="button" class="pwa-tab-btn ${state.activeTab === 'salt' ? 'active' : ''}" data-tab="salt">
+            <span class="tab-step">Weekly</span>
+            <span>Salt Pen</span>
+          </button>
+          <button type="button" class="pwa-tab-btn ${state.activeTab === 'daily' ? 'active' : ''}" data-tab="daily">
+            <span class="tab-step">Daily</span>
+            <span>Valve Timer</span>
+          </button>
+        </nav>
 
         <div id="pwa-tab-body"></div>
+
+        ${
+          state.setupOpen
+            ? `
+          <div class="pwa-modal-backdrop" id="pwa-setup-backdrop" role="dialog" aria-modal="true" aria-label="One-Time Farm Setup">
+            <div class="pwa-modal-dialog" id="pwa-setup-modal-body"></div>
+          </div>
+        `
+            : ''
+        }
       </div>
     `;
 
@@ -163,20 +183,14 @@ export function mountFarmerApp(container) {
       btn.addEventListener('click', () => {
         sfx.playTap();
         stopVoiceCommand();
-        updateState({ activeTab: btn.dataset.tab, setupOpen: false });
+        updateState({ activeTab: btn.dataset.tab });
       });
     });
 
     const tabBody = container.querySelector('#pwa-tab-body');
     const computed = getComputedIrrigation();
 
-    if (state.setupOpen) {
-      cleanupCurrentTab = renderSetupTab(tabBody, {
-        state,
-        updateState,
-        refreshWeather
-      });
-    } else if (state.activeTab === 'salt') {
+    if (state.activeTab === 'salt') {
       cleanupCurrentTab = renderSaltCheckTab(tabBody, {
         state,
         updateState
@@ -189,6 +203,24 @@ export function mountFarmerApp(container) {
         refreshWeather
       });
     }
+
+    if (state.setupOpen) {
+      const backdrop = container.querySelector('#pwa-setup-backdrop');
+      const modalBody = container.querySelector('#pwa-setup-modal-body');
+      backdrop?.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          sfx.playTap();
+          updateState({ setupOpen: false });
+        }
+      });
+      if (modalBody) {
+        cleanupSetupModal = renderSetupTab(modalBody, {
+          state,
+          updateState,
+          refreshWeather
+        });
+      }
+    }
   }
 
   render();
@@ -198,7 +230,9 @@ export function mountFarmerApp(container) {
 
   return () => {
     destroyed = true;
+    window.removeEventListener('keydown', onKeyDown);
     stopVoiceCommand();
     if (cleanupCurrentTab) cleanupCurrentTab();
+    if (cleanupSetupModal) cleanupSetupModal();
   };
 }

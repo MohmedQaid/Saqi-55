@@ -49,6 +49,6 @@
   <text x="480" y="218" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#5C7065">42 t vs 96 t / year</text>
 <rect x="644" y="84" width="268" height="178" rx="20" fill="#FAF6EE" stroke="#14281D" stroke-width="2.2"/>
   <text x="778" y="154" text-anchor="middle" class="sans" font-size="48" font-weight="800" fill="#0B6B43">Safe</text>
-  <text x="778" y="190" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#14281D">6,000 m³ Well Limit</text>
+  <text x="778" y="190" text-anchor="middle" class="sans" font-size="16" font-weight="800" fill="#14281D">6,000 m³ Legal Limit</text>
   <text x="778" y="218" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#C41E2E">275 L broke Day 219</text>
 </svg>

@@ -6,6 +6,13 @@
 
 <br/><br/>
 
+<p>
+  <strong>Live Demo (Simulation &amp; Farmer App):</strong>
+  <a href="https://saqi-55.netlify.app"><strong>https://saqi-55.netlify.app</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./SAQI-55-Brief.pdf"><strong>2-Page Executive Brief (PDF)</strong></a>
+</p>
+
 <a href="#brief"><strong>Brief</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#game--prototype"><strong>Game &amp; App</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#open-data-variables--citations"><strong>Data, Variables &amp; Law</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -40,35 +47,36 @@
 
 ## Game & Prototype
 
-One unified entry page ([`index.html`](./index.html)) with a **2-button welcome chooser** (**Try Simulation** · **Try Farmer App**), a top **`[ Simulation | Farmer App ]`** switcher, and a **`Citation and Data Sources`** modal popup, all sharing [`src/science/irrigationModel.js`](./src/science/irrigationModel.js) as a **100% static, offline-capable PWA**:
+One unified entry page ([`index.html`](./index.html), live at [**saqi-55.netlify.app**](https://saqi-55.netlify.app)) with a **2-button welcome chooser** (**Try Simulation** · **Try Farmer App**), a top **`[ Simulation | Farmer App ]`** switcher, and a separate **`Citation and Data Sources`** modal popup, all sharing [`src/science/irrigationModel.js`](./src/science/irrigationModel.js) as a **100% static, offline-capable PWA**:
 
 - **Farmer App (`#app` / `/app`):** Top **⚙ Setup** popup for one-time calibration (starts at `? MIN` until configured) · left-to-right **Weekly Salt Pen → Daily Valve Timer** flow · separate compact Water (`L/palm`) & Salt (`dS/m`) boxes · 5-language voice (`EN, AR, UR, HI, BN`).
-- **Farm Simulation (`#sim` / `/sim`):** Live **`☀️ / 🌙 DAY`** counter and **`Daily Water`** (`— L/day` until calibrated) on top + stacked **`Well Legal annual limit`** & **`Year`** progress bars at the bottom across **Level 1** (`275 L/day` habit), **Level 2** (compact SAQI 55 phone widget with **`? Why`** equation diagrams, 10s bucket test, 10 day/night sun-moon cycles, and morning salt-pen checks across `13.6–16.4 dS/m`), and the 1-year data summary.
+- **Farm Simulation (`#sim` / `/sim`):** 3-step in-frame game progression (**Level 1 · Old Habit → Level 2 · SAQI 55 → Key Numbers**) with live **`☀️ / 🌙 DAY`** counter and **`Daily Water`** (`— L/day` until calibrated) on top + stacked **`Well Legal annual limit`** & **`Year`** bars at the bottom. Features a `5s` (2× speed) bucket test, **`? Why`** equation diagrams, 3 smooth day/night morning valve cycles (`● VALVE OPEN` → water → `● VALVE CLOSED`), periodic morning salt-pen checks (`13.6–16.4 dS/m`), and an in-frame **Key Numbers** comparison screen with **`↺ Replay`**.
 
 <br/>
 
 <div align="center">
 
-<img src="./assets/screenshots/level1-old-habit.png" alt="Level 1: Fixed 275 L/day habit" width="94%" />
-<p><sub><strong>Level 1:</strong> Fixed 275 L/day breaks the 6,000 m³ well legal annual limit on Day 219 and crusts basins with salt.</sub></p>
+<img src="./assets/screenshots/level1-old-habit.png" alt="Level 1: Fixed 275 L/day habit breaking the 6,000 m³ well legal annual limit during morning watering" width="94%" />
+<p><sub><strong>Level 1:</strong> Fixed 275 L/day breaks the 6,000 m³ well legal annual limit on Day 219 during morning watering and crusts basins with salt.</sub></p>
 
 <br/>
 
-<img src="./assets/screenshots/level2-bubbler-test.png" alt="Level 2: 10L bucket calibration and animated 50 AED salt-pen dip at the palm bubbler" width="94%" />
-<p><sub><strong>Level 2 (Calibration &amp; Salt-Pen Dip):</strong> Walk to the palm bubbler, time a 10L bucket, and dip the 50 AED salt pen into fresh bubbler water (14.0 dS/m Week 1).</sub></p>
+<img src="./assets/screenshots/level2-bubbler-test.png" alt="Level 2: 5s 10L bucket calibration, ? Why equation drawer, and animated 50 AED salt-pen dip" width="94%" />
+<p><sub><strong>Level 2 (Calibration &amp; Salt-Pen Dip):</strong> Time a 10L bucket at the palm bubbler, inspect <code>? Why</code> equation steps, and dip the 50 AED salt pen into fresh bubbler water.</sub></p>
 
 <br/>
 
-<img src="./assets/screenshots/level2-mobile-widget.png" alt="Level 2: Compact SAQI 55 phone widget, morning sun-moon cycle, and periodic weekly salt-pen checks" width="94%" />
-<p><sub><strong>Level 2 (Morning Cycles &amp; Weekly Checks):</strong> Compact SAQI 55 phone widget updates daily valve minutes across 10 day/night sun-moon cycles and morning salt-pen readings (13.6–16.4 dS/m).</sub></p>
+<img src="./assets/screenshots/level2-mobile-widget.png" alt="Level 2: Compact SAQI 55 phone widget, 3 smooth morning valve cycles, and periodic weekly salt-pen checks" width="94%" />
+<p><sub><strong>Level 2 (Morning Valve Cycles &amp; Weekly Checks):</strong> Worker opens and closes the section valve across 3 smooth day/night cycles while weekly salt-pen checks update daily valve minutes.</sub></p>
 
 <br/>
 
-<img src="./assets/readme/03-year-data.svg" alt="1-Year Data: 57% Water Saved, -54t Less Salt, Safe under 6,000 m3 limit" width="100%" />
+<img src="./assets/readme/03-year-data.svg" alt="1-Year Data: 57% Water Saved, -54t Less Salt, Safe under 6,000 m3 legal limit" width="100%" />
 
 <br/><br/>
 
-<img src="./assets/screenshots/results-comparison.png" alt="1-Year Results Comparison" width="94%" />
+<img src="./assets/screenshots/results-comparison.png" alt="In-frame Key Numbers comparison screen inside the game UI with Replay button" width="94%" />
+<p><sub><strong>Key Numbers (Step 3 Inside Game Frame):</strong> Side-by-side 365-day comparison and cumulative well-quota chart inside the same game frame with instant <code>↺ Replay</code>.</sub></p>
 
 <br/>
 
@@ -128,6 +136,8 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 
 ## Deployment & Files
 
+**Live Production Link:** [**https://saqi-55.netlify.app**](https://saqi-55.netlify.app)
+
 **Pure Static Netlify Deployment (No Backend / No Render Required):**
 - **Netlify Drag & Drop:** Drag this project folder (or `index.html`) straight onto [`app.netlify.com/drop`](https://app.netlify.com/drop). [`_redirects`](./_redirects) routes `/sim` and `/app` automatically.
 - **Netlify + GitHub:** Connect the repo with **Publish directory:** `.` and **Build command:** *(leave empty)* (configured in [`netlify.toml`](./netlify.toml)).
@@ -135,6 +145,7 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 ```text
 Saqi-55/
 ├── index.html                  # Standalone-ready unified entry (synced via npm run build)
+├── SAQI-55-Brief.pdf           # Concise 2-page executive brief & demo handout
 ├── manifest.webmanifest        # Mobile PWA manifest
 ├── sw.js                       # Offline Service Worker
 ├── netlify.toml / _redirects   # Zero-build static Netlify routing

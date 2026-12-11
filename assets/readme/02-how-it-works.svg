@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 324" width="100%">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      @keyframes flowDash {
+        to { stroke-dashoffset: -24; }
+      }
+      .pipe { stroke-dasharray: 6 6; animation: flowDash 1.4s linear infinite; }
+    </style>
+  </defs>
+
+  <rect x="6" y="6" width="948" height="312" rx="26" fill="#FAF6EE" stroke="#14281D" stroke-width="2.5"/>
+<rect x="44" y="36" width="388" height="72" rx="18" fill="#FFFFFF" stroke="#14281D" stroke-width="2"/>
+  <rect x="64" y="53" width="38" height="38" rx="12" fill="#FDF0DC" stroke="#14281D" stroke-width="1.6"/>
+  <text x="83" y="77" text-anchor="middle" class="sans" font-size="18">☀</text>
+  <text x="116" y="67" class="sans" font-size="14.5" font-weight="800" fill="#14281D">Daily Weather (Open-Meteo ET0)</text>
+  <text x="116" y="88" class="sans" font-size="12.5" font-weight="600" fill="#5C7065">Summer heat vs. cool winter thirst</text>
+
+  <rect x="44" y="126" width="388" height="72" rx="18" fill="#FFFFFF" stroke="#14281D" stroke-width="2"/>
+  <rect x="64" y="143" width="38" height="38" rx="12" fill="#DFF1FA" stroke="#14281D" stroke-width="1.6"/>
+  <text x="83" y="167" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#184D4E">EC</text>
+  <text x="116" y="157" class="sans" font-size="14.5" font-weight="800" fill="#14281D">Weekly Salinity (50 AED Salt Pen)</text>
+  <text x="116" y="178" class="sans" font-size="12.5" font-weight="600" fill="#5C7065">Salty wells slow how fast roots drink</text>
+
+  <rect x="44" y="216" width="388" height="72" rx="18" fill="#FFFFFF" stroke="#14281D" stroke-width="2"/>
+  <rect x="64" y="233" width="38" height="38" rx="12" fill="#E2F0E9" stroke="#14281D" stroke-width="1.6"/>
+  <text x="83" y="257" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#0B6B43">↓</text>
+  <text x="116" y="247" class="sans" font-size="14.5" font-weight="800" fill="#14281D">Capped Salt-Flushing Rinse</text>
+  <text x="116" y="268" class="sans" font-size="12.5" font-weight="600" fill="#5C7065">Pushes salt below roots without flooding</text>
+<path class="pipe" d="M 436 72 C 476 72, 476 162, 514 162" fill="none" stroke="#184D4E" stroke-width="2.5"/>
+  <path class="pipe" d="M 436 162 L 514 162" fill="none" stroke="#184D4E" stroke-width="2.5"/>
+  <path class="pipe" d="M 436 252 C 476 252, 476 162, 514 162" fill="none" stroke="#184D4E" stroke-width="2.5"/>
+  <polygon points="520,162 510,156 510,168" fill="#184D4E"/>
+<rect x="528" y="36" width="388" height="252" rx="22" fill="#F1FAF4" stroke="#14281D" stroke-width="2.2"/>
+
+  <rect x="634" y="64" width="176" height="28" rx="14" fill="#184D4E"/>
+  <text x="722" y="82" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#FAF6EE">5 LANGUAGES · 0 AED</text>
+
+  <text x="722" y="148" text-anchor="middle" class="mono" font-size="44" font-weight="800" fill="#0B6B43">11 MIN</text>
+  <text x="722" y="182" text-anchor="middle" class="sans" font-size="16" font-weight="700" fill="#14281D">"Open each section valve 11 min"</text>
+
+  <line x1="576" y1="208" x2="868" y2="208" stroke="#14281D" stroke-opacity="0.16" stroke-width="1.5"/>
+
+  <text x="722" y="238" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#354C3F">~51–57% less groundwater pumped</text>
+  <text x="722" y="262" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#5C7065">Stays under Abu Dhabi Law No. 5 well quota</text>
+</svg>

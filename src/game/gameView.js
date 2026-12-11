@@ -1,4 +1,7 @@
-import { simulate365Days } from '../science/irrigationModel.js';
+import {
+  simulate365Days,
+  getWeeklyWellSalinityDsm
+} from '../science/irrigationModel.js';
 import { fetchHistorical365Weather } from '../science/weatherService.js';
 import { createFarmCanvasController } from './farmCanvas.js';
 import { renderSidePanelApp } from './sidePanelApp.js';
@@ -6,29 +9,34 @@ import { renderResultsShowcase } from './resultsView.js';
 import { sfx } from '../audio/soundEffects.js';
 import { stopVoiceCommand } from '../audio/voiceGuide.js';
 
-const MONTH_NAMES = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+const SEASONAL_CHECK_WEEKS = [
+  4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46, 49, 52
 ];
 
 export function mountGameExperience(container, { onNavigateApp } = {}) {
   let destroyed = false;
   let canvasCtrl = null;
   let simTimer = null;
+  let saltFlashClearTimer = null;
 
   const state = {
     stage: 'level1',
     level1Completed: false,
     level2Completed: false,
     weatherDays: [],
+    weatherSourceLabel: '',
     simResult: null,
 
     phase: 'l1_intro',
     dayIndex: 0,
     simSpeed: 1,
     widgetMinimized: false,
+    isNearBubbler: false,
     measureSeconds: 0,
     measuredFlowLpm: 15.0,
+    sampledEcwDsm: getWeeklyWellSalinityDsm(1, 15.0),
+    saltFlashActive: false,
+    triggeredWeeks: new Set(),
     workerLang: 'en',
     breachAlertPlayed: false
   };
@@ -37,6 +45,10 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     if (simTimer) {
       clearInterval(simTimer);
       simTimer = null;
+    }
+    if (saltFlashClearTimer) {
+      clearTimeout(saltFlashClearTimer);
+      saltFlashClearTimer = null;
     }
   }
 
@@ -55,6 +67,7 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     state.simResult = simulate365Days({
       dailyWeather: state.weatherDays,
       ecwDsm: 15.0,
+      seasonalSalinity: true,
       palmStage: 'adult',
       flowLpm: 15.0,
       palmsPerZone: 100
@@ -68,6 +81,7 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
       state.simResult = simulate365Days({
         dailyWeather: state.weatherDays,
         ecwDsm: 15.0,
+        seasonalSalinity: true,
         palmStage: 'adult',
         flowLpm: state.measuredFlowLpm,
         palmsPerZone: 100
@@ -87,6 +101,8 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     state.stage = targetStage;
     state.dayIndex = 0;
     state.breachAlertPlayed = false;
+    state.saltFlashActive = false;
+    state.triggeredWeeks = new Set();
 
     if (targetStage === 'level1') {
       state.phase = 'l1_intro';
@@ -109,10 +125,11 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
       state.phase = 'l2_locate';
       state.widgetMinimized = false;
       state.measureSeconds = 0;
+      state.sampledEcwDsm = state.simResult.days[0].ecwDsm;
       renderPlayableLevel();
       canvasCtrl?.setWorldState({
-        workerNormX: 0.24,
-        targetNormX: 0.24,
+        workerNormX: 0.22,
+        targetNormX: 0.22,
         valveOpen: false,
         flowIntensity: 0.85,
         et0: state.simResult.days[0].et0,
@@ -121,9 +138,12 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
         saltCrust: 0.04,
         stressLevel: 0.0,
         dayOfYear: 1,
+        saltDipTargetEcw: state.sampledEcwDsm,
         holdingSaltPen: false,
         interactionMode: 'none'
       });
+      state.isNearBubbler = Boolean(canvasCtrl?.isWorkerNearBubbler());
+      refreshMobileWidget();
     } else {
       renderResults();
     }
@@ -149,6 +169,12 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     const canvasMount = container.querySelector('#farm-canvas-mount');
     canvasCtrl = createFarmCanvasController(canvasMount, {
       onOpenLevel1Valve: () => beginLevel1YearRun(),
+      onProximityChange: (near) => {
+        state.isNearBubbler = near;
+        if (state.stage === 'level2') {
+          refreshMobileWidget();
+        }
+      },
       onMeasureStarted: () => {
         state.phase = 'l2_measuring';
         updateHudAndFooter();
@@ -167,7 +193,13 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
         updateHudAndFooter();
         refreshMobileWidget();
       },
-      onSaltPenSampled: () => {
+      onSaltDipStarted: () => {
+        state.phase = 'l2_salt_dipping';
+        updateHudAndFooter();
+        refreshMobileWidget();
+      },
+      onSaltPenSampled: ({ ecwDsm }) => {
+        state.sampledEcwDsm = ecwDsm;
         state.phase = 'l2_salt_confirm';
         state.widgetMinimized = false;
         updateHudAndFooter();
@@ -190,18 +222,21 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
       l2_measure: 'measure',
       l2_measuring: 'measuring',
       l2_salt_sample: 'salt_sample',
+      l2_salt_dipping: 'salt_dipping',
       l2_salt_confirm: 'salt_confirm',
       l2_ready_voice: 'ready_voice',
       l2_running: 'running_year',
-      l2_done: 'running_year'
+      l2_done: 'year_done'
     };
 
     renderSidePanelApp(mwMount, {
       step: stepMap[state.phase] || 'locate',
       minimized: state.widgetMinimized,
+      isNearBubbler: state.isNearBubbler,
       measureSeconds: state.measureSeconds,
       flowLpm: state.measuredFlowLpm,
-      ecwDsm: 15.0,
+      ecwDsm: state.sampledEcwDsm,
+      saltFlashActive: state.saltFlashActive,
       currentDayRecord: state.simResult?.days?.[state.dayIndex] || null,
       workerLang: state.workerLang,
       onToggleMinimize: (nextMin) => {
@@ -214,8 +249,11 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
         updateHudAndFooter();
         refreshMobileWidget();
       },
-      onWalkToBubblerHint: () => {
-        canvasCtrl?.walkWorkerToNormX(0.33);
+      onMeasureAction: () => {
+        canvasCtrl?.triggerMeasureBubbler();
+      },
+      onSaltDipAction: () => {
+        canvasCtrl?.triggerSaltPenDip(state.sampledEcwDsm);
       },
       onConfirmSaltClicked: () => {
         state.phase = 'l2_ready_voice';
@@ -250,6 +288,7 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
   function beginLevel2YearRun() {
     state.phase = 'l2_running';
     state.dayIndex = 0;
+    state.triggeredWeeks = new Set();
     canvasCtrl?.setWorldState({
       interactionMode: 'none',
       valveOpen: true,
@@ -262,7 +301,7 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
   function startYearLoop(mode) {
     clearSimTimer();
     simTimer = setInterval(() => {
-      const stepDays = state.simSpeed === 3 ? 7 : 3;
+      const stepDays = state.simSpeed === 3 ? 6 : 2;
       state.dayIndex = Math.min(364, state.dayIndex + stepDays);
       const d = state.simResult.days[state.dayIndex];
 
@@ -289,7 +328,30 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
           stressLevel: 0.0,
           flowIntensity: 0.55 + (d.saqiPalmLiters / 240) * 0.5
         });
-        if (state.dayIndex % 21 === 0 || state.dayIndex === 364) {
+
+        if (!canvasCtrl?.isSeasonalFlashBusy?.()) {
+          for (const targetWeek of SEASONAL_CHECK_WEEKS) {
+            if (d.week >= targetWeek && !state.triggeredWeeks.has(targetWeek)) {
+              state.triggeredWeeks.add(targetWeek);
+              state.saltFlashActive = true;
+              canvasCtrl?.triggerSeasonalSaltFlash({
+                ecwDsm: d.ecwDsm,
+                week: targetWeek
+              });
+              refreshMobileWidget();
+              if (saltFlashClearTimer) clearTimeout(saltFlashClearTimer);
+              saltFlashClearTimer = setTimeout(() => {
+                if (!destroyed) {
+                  state.saltFlashActive = false;
+                  if (state.stage === 'level2') refreshMobileWidget();
+                }
+              }, 780);
+              break;
+            }
+          }
+        }
+
+        if (state.dayIndex % 14 === 0 || state.dayIndex === 364) {
           refreshMobileWidget();
         }
       }
@@ -298,18 +360,25 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
 
       if (state.dayIndex >= 364) {
         clearSimTimer();
-        canvasCtrl?.setWorldState({ valveOpen: false });
+        canvasCtrl?.setWorldState({
+          valveOpen: false,
+          holdingSaltPen: false,
+          seasonalFlashTimer: 0
+        });
         if (mode === 'level1') {
           state.phase = 'l1_done';
           state.level1Completed = true;
         } else {
           state.phase = 'l2_done';
           state.level2Completed = true;
+          state.saltFlashActive = false;
+          state.widgetMinimized = false;
+          sfx.playMeterBeep();
           refreshMobileWidget();
         }
         updateHudAndFooter();
       }
-    }, 80);
+    }, 85);
   }
 
   function finishCurrentYearInstantly() {
@@ -330,14 +399,19 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     } else {
       state.phase = 'l2_done';
       state.level2Completed = true;
+      state.saltFlashActive = false;
+      state.widgetMinimized = false;
       canvasCtrl?.setWorldState({
         valveOpen: false,
+        holdingSaltPen: false,
+        seasonalFlashTimer: 0,
         dayOfYear: 365,
         et0: d.et0,
         cumM3: d.cumSaqiM3,
         saltCrust: d.saqiSurfaceCrust,
         stressLevel: 0.0
       });
+      sfx.playMeterBeep();
       refreshMobileWidget();
     }
     updateHudAndFooter();
@@ -350,43 +424,57 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
 
     const d = state.simResult.days[state.dayIndex];
     const isL1 = state.stage === 'level1';
-    const monthName = MONTH_NAMES[d.monthIndex] || 'Jan';
 
+    const l2SetupPhases = [
+      'l2_locate',
+      'l2_measure',
+      'l2_measuring',
+      'l2_salt_sample',
+      'l2_salt_dipping',
+      'l2_salt_confirm'
+    ];
+    const isL2Uncalibrated = !isL1 && l2SetupPhases.includes(state.phase);
     const notStartedYet =
       state.phase === 'l1_intro' ||
-      [
-        'l2_locate',
-        'l2_measure',
-        'l2_measuring',
-        'l2_salt_sample',
-        'l2_salt_confirm',
-        'l2_ready_voice'
-      ].includes(state.phase);
+      isL2Uncalibrated ||
+      state.phase === 'l2_ready_voice';
 
-    const dailyLiters = isL1 ? 275 : d.saqiPalmLiters;
+    const dailyWaterText = isL2Uncalibrated
+      ? '— L/day'
+      : `${isL1 ? 275 : d.saqiPalmLiters} L/day`;
     const cumM3 = notStartedYet ? 0 : isL1 ? d.cumTradM3 : d.cumSaqiM3;
-    const overQuota = cumM3 > state.simResult.quotaM3;
+    const quotaM3 = state.simResult.quotaM3;
+    const overQuota = cumM3 > quotaM3;
+    const quotaPct = Math.min(100, Math.max(0, (cumM3 / quotaM3) * 100)).toFixed(1);
+    const yearPct = notStartedYet
+      ? '0.0'
+      : Math.min(100, Math.max(0, (d.day / 365) * 100)).toFixed(1);
+
+    const l1Done = state.level1Completed && state.stage !== 'level1';
+    const l2Done = state.level2Completed && state.stage !== 'level2';
 
     hudBar.innerHTML = `
-      <div class="level-tag-group">
-        <button type="button" class="level-switch-pill ${
-          state.stage === 'level1' ? 'active' : state.level1Completed ? 'done' : ''
+      <div class="hud-progression-row" role="navigation" aria-label="Level Progression">
+        <button type="button" class="prog-step ${
+          state.stage === 'level1' ? 'active' : l1Done ? 'done' : ''
         }" data-lvl="level1">
-          Level 1 · Old Habit
+          <span class="prog-num">${l1Done ? '✓' : '1'}</span>
+          <span>Level 1 · Old Habit</span>
         </button>
-        <button type="button" class="level-switch-pill ${
-          state.stage === 'level2' ? 'active' : state.level2Completed ? 'done' : ''
+        <span class="prog-connector ${state.level1Completed ? 'done' : ''}" aria-hidden="true"></span>
+        <button type="button" class="prog-step ${
+          state.stage === 'level2' ? 'active' : l2Done ? 'done' : ''
         }" data-lvl="level2">
-          Level 2 · SAQI 55
+          <span class="prog-num">${l2Done || state.phase === 'l2_done' ? '✓' : '2'}</span>
+          <span>Level 2 · SAQI 55</span>
         </button>
       </div>
 
-      <div class="hud-key-stats">
-        <span class="key-stat-pill num-tabular">${monthName} · Day ${d.day}</span>
-        <span class="key-stat-pill num-tabular">💧 ${dailyLiters} L/day</span>
-        <span class="key-stat-pill num-tabular ${overQuota ? 'danger' : cumM3 > 0 ? 'good' : ''}">
-          ${overQuota ? '⚠️ ' : ''}${Math.round(cumM3).toLocaleString()} / 6,000 m³
-        </span>
+      <div class="hud-stats-row" aria-label="Daily Water Allocation">
+        <div class="stat-metric inline ${isL2Uncalibrated ? 'pending' : !isL1 ? 'good' : ''}">
+          <span class="stat-caption">Daily Water</span>
+          <span class="stat-value num-tabular">${dailyWaterText}</span>
+        </div>
       </div>
     `;
 
@@ -407,28 +495,34 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
       promptText = 'Open the hand valve (275 L/day fixed habit)';
     } else if (state.phase === 'l1_running') {
       promptText = overQuota
-        ? '⚠️ 6,000 m³ legal well limit exceeded — salt crusting soil'
+        ? '⚠ 6,000 m³ legal well limit exceeded — salt crusting soil'
         : 'Watering 275 L/palm every single day…';
     } else if (state.phase === 'l1_done') {
       promptText = '10,038 m³ used — Legal limit broken & palms salt-stressed.';
       actionHtml = `<button type="button" class="btn-primary" id="next-to-l2-btn" style="min-height:40px; padding:6px 18px; font-size:0.88rem;">Next: Level 2 (SAQI 55) →</button>`;
     } else if (state.phase === 'l2_locate') {
-      promptText = 'Tap Locate on the SAQI 55 phone widget';
+      promptText = 'Tap Locate Farm on the SAQI 55 phone';
     } else if (state.phase === 'l2_measure') {
-      promptText = 'Walk to the palm bubbler and press Measure (10s)';
+      promptText = state.isNearBubbler
+        ? 'Press Measure on the SAQI 55 phone (10L bucket test)'
+        : 'Use Move buttons below to reach the first palm';
     } else if (state.phase === 'l2_measuring') {
       promptText = 'Measuring 10-Liter bucket flow at the bubbler…';
     } else if (state.phase === 'l2_salt_sample') {
-      promptText = 'Press Test Salt Pen at the running bubbler';
+      promptText = 'Press Dip Salt Pen on the SAQI 55 phone';
+    } else if (state.phase === 'l2_salt_dipping') {
+      promptText = 'Dipping 50 AED salt pen into sample cup…';
     } else if (state.phase === 'l2_salt_confirm') {
-      promptText = 'Tap Confirm (15.0 dS/m) on the SAQI 55 widget';
+      promptText = `Confirm ${state.sampledEcwDsm.toFixed(1)} dS/m on the SAQI 55 phone`;
     } else if (state.phase === 'l2_ready_voice') {
-      promptText = 'Tap Voice or Run Year on the SAQI 55 widget';
+      promptText = 'Tap Voice or Run Year on the SAQI 55 phone';
     } else if (state.phase === 'l2_running') {
-      promptText = `Adjusting daily water to weather (${d.saqiPalmLiters} L/day)…`;
+      promptText = state.saltFlashActive
+        ? `Weekly Salt Check (Week ${d.week}): ${d.ecwDsm.toFixed(1)} dS/m — updating daily valve!`
+        : `Adapting to weather & weekly salt (${d.saqiPalmLiters} L/day · ${d.ecwDsm.toFixed(1)} dS/m)…`;
     } else if (state.phase === 'l2_done') {
       const saqiTotal = Math.round(state.simResult.totalSaqiM3).toLocaleString();
-      promptText = `${saqiTotal} m³ used — Under the 6,000 m³ legal limit!`;
+      promptText = `${saqiTotal} m³ used across 52 weekly salt checks — Under the 6,000 m³ limit!`;
       actionHtml = `<button type="button" class="btn-primary" id="goto-results-btn" style="min-height:40px; padding:6px 18px; font-size:0.88rem;">See Key Numbers →</button>`;
     }
 
@@ -443,19 +537,35 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     }
 
     footerBar.innerHTML = `
-      <div class="footer-prompt">${promptText}</div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        ${
-          showWalkButtons
-            ? `
-          <div class="walk-controls" aria-label="Move Worker">
-            <button type="button" class="walk-btn" id="walk-left-btn" title="Walk Left">◀</button>
-            <button type="button" class="walk-btn" id="walk-right-btn" title="Walk Right">▶</button>
-          </div>
-        `
-            : ''
-        }
-        ${actionHtml}
+      <div class="dual-bars-grid" aria-label="Well Limit and Year Progress">
+        <span class="bar-row-label ${overQuota ? 'overflow' : ''}">Well Limit</span>
+        <div class="quota-bar-track ${overQuota ? 'overflow' : ''}">
+          <div class="quota-bar-fill ${overQuota ? 'overflow' : ''}" style="width:${quotaPct}%;"></div>
+        </div>
+        <span class="bar-row-value num-tabular ${overQuota ? 'overflow' : ''}">${overQuota ? '⚠ ' : ''}${Math.round(cumM3).toLocaleString()} / 6,000 m³</span>
+
+        <span class="bar-row-label">Year</span>
+        <div class="year-bar-track">
+          <div class="year-bar-fill" style="width:${yearPct}%;"></div>
+        </div>
+        <span class="bar-row-value num-tabular">Day ${d.day} / 365</span>
+      </div>
+      <div class="footer-controls-row">
+        <div class="footer-prompt">${promptText}</div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
+          ${
+            showWalkButtons
+              ? `
+            <div class="walk-controls" role="group" aria-label="Move Worker">
+              <span class="walk-label">Move</span>
+              <button type="button" class="walk-btn" id="walk-left-btn">◀ Left</button>
+              <button type="button" class="walk-btn" id="walk-right-btn">Right ▶</button>
+            </div>
+          `
+              : ''
+          }
+          ${actionHtml}
+        </div>
       </div>
     `;
 

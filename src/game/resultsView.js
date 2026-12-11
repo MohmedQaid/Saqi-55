@@ -18,7 +18,7 @@ export function renderResultsShowcase(
             1 Year · 100 Date Palms
           </h2>
           <div style="font-size:0.88rem; font-weight:600; color:var(--ink-muted);">
-            Traditional 275 L/day vs. SAQI 55 on a 15 dS/m well
+            Traditional 275 L/day vs. SAQI 55 across 52 weekly salt checks (${simResult.minEcwDsm}–${simResult.maxEcwDsm} dS/m)
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">

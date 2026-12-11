@@ -11,38 +11,38 @@ export function renderSaltCheckTab(root, { state, updateState }) {
     const norm = normalizeSalinityReading(pendingRaw, pendingUnit);
 
     root.innerHTML = `
-      <section class="ed-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
-          <h2 style="margin:0; font-size:1.15rem; font-weight:800;">Water Salt Check</h2>
-          <span class="ed-badge water num-tabular">${norm.ecwDsm} dS/m</span>
+      <section class="ed-card" style="padding:16px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px;">
+          <h2 style="margin:0; font-size:1.05rem; font-weight:800;">Weekly Salt Pen</h2>
+          <span class="ed-badge water num-tabular">${norm.ecwDsm.toFixed(1)} dS/m</span>
         </div>
-        <p class="field-hint">Test running bubbler water in the shade.</p>
+        <p class="field-hint">Dip pen in fresh bubbler water in the shade.</p>
 
         <div class="field-group">
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <label class="btn-secondary" style="flex:1 1 180px; cursor:pointer;">
-              📷 Scan Pen Screen
+          <div style="display:flex; gap:7px; align-items:center;">
+            <label class="btn-secondary" style="flex:1; min-height:38px; padding:6px 12px; font-size:0.82rem; cursor:pointer;">
+              📷 Scan Pen
               <input id="pen-camera-input" type="file" accept="image/*" capture="environment" style="display:none;" />
             </label>
             <button type="button" class="preset-chip" id="demo-shaded-photo-btn">
-              Sample Photo
+              Sample
             </button>
           </div>
 
           ${
             ocrStatus
               ? `
-            <div class="ocr-preview-frame" style="margin-top:6px;">
+            <div class="ocr-preview-frame" style="margin-top:4px;">
               <img src="${ocrStatus.previewDataUrl}" alt="Scanned EC pen" />
             </div>
             ${
               ocrStatus.hasSunGlare
-                ? `<div class="safety-banner survival" style="padding:9px 12px; font-size:0.82rem;">
-                    <strong>☀️ Sun Glare:</strong> Move pen into shade or set slider below.
+                ? `<div class="safety-banner survival" style="padding:8px 10px; font-size:0.78rem;">
+                    <strong>☀️ Glare:</strong> Shade the pen or set slider below.
                   </div>`
                 : ocrStatus.detectedText
                 ? `<div class="ed-badge mint" style="align-self:flex-start;">
-                    ✓ Read: ${ocrStatus.detectedText}
+                    ✓ ${ocrStatus.detectedText}
                   </div>`
                 : ''
             }
@@ -63,8 +63,8 @@ export function renderSaltCheckTab(root, { state, updateState }) {
               value="${pendingRaw}"
               aria-label="Pen number"
             />
-            <select id="raw-pen-unit" class="ed-input" style="max-width:135px;">
-              <option value="mS/cm" ${pendingUnit === 'mS/cm' ? 'selected' : ''}>dS/m (mS)</option>
+            <select id="raw-pen-unit" class="ed-input" style="max-width:118px;">
+              <option value="mS/cm" ${pendingUnit === 'mS/cm' ? 'selected' : ''}>dS/m</option>
               <option value="uS/cm" ${pendingUnit === 'uS/cm' ? 'selected' : ''}>µS/cm</option>
               <option value="ppm" ${pendingUnit === 'ppm' ? 'selected' : ''}>ppm</option>
             </select>
@@ -73,7 +73,7 @@ export function renderSaltCheckTab(root, { state, updateState }) {
           ${
             norm.autoUnitHint
               ? `<button type="button" class="preset-chip active" id="apply-unit-hint-btn" data-unit="${norm.autoUnitHint}" style="align-self:flex-start;">
-                  Convert from ${norm.autoUnitHint === 'uS/cm' ? 'µS/cm' : 'ppm'}?
+                  Convert ${norm.autoUnitHint === 'uS/cm' ? 'µS/cm' : 'ppm'} → dS/m?
                 </button>`
               : ''
           }
@@ -89,8 +89,8 @@ export function renderSaltCheckTab(root, { state, updateState }) {
           />
         </div>
 
-        <button type="button" class="btn-primary" id="confirm-salt-btn" style="width:100%; margin-top:8px;">
-          ✓ Confirm ${norm.ecwDsm} dS/m
+        <button type="button" class="btn-primary" id="confirm-salt-btn" style="width:100%; min-height:42px; margin-top:6px;">
+          ✓ Confirm ${norm.ecwDsm.toFixed(1)} dS/m →
         </button>
       </section>
     `;

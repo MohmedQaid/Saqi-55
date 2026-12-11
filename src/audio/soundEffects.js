@@ -285,6 +285,22 @@ class SoundEffectsEngine {
     osc.start(now);
     osc.stop(now + (isAlert ? 0.095 : 0.025));
   }
+
+  playSoftSaltTick() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1580, now);
+    osc.frequency.exponentialRampToValueAtTime(1920, now + 0.042);
+    gain.gain.setValueAtTime(0.028, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.052);
+  }
 }
 
 export const sfx = new SoundEffectsEngine();

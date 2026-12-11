@@ -13,36 +13,47 @@ export function renderDailyCommandTab(root, { state, computed, updateState, refr
   function renderInner() {
     const voiceText = formatVoiceCommandText(state.workerLang, computed.valveMinutes);
     const tempMax = Math.round(state.weather?.tempMaxC ?? 36);
+    const langCodeUpper = (state.workerLang || 'en').toUpperCase();
 
     root.innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; flex-direction:column; gap:10px;">
         <section class="command-hero">
           <div class="command-weather-strip">
-            <span>☀️ ${state.locationName} · <span class="num-tabular">${tempMax}°C</span></span>
-            <button type="button" id="refresh-weather-btn" class="preset-chip" style="padding:3px 10px; font-size:0.74rem;">
-              ${state.weatherLoading ? 'Syncing…' : '↻ Refresh'}
+            <span>☀️ ${state.locationName} · <span class="num-tabular">${tempMax}°C</span> · <span class="num-tabular">ET₀ ${computed.et0MmDay}</span></span>
+            <button type="button" id="refresh-weather-btn" class="preset-chip" style="padding:2px 9px; font-size:0.73rem;" title="Refresh Weather">
+              ${state.weatherLoading ? '…' : '↻'}
             </button>
           </div>
 
           <div class="command-center">
-            <div class="command-eyebrow">Open Each Section Valve For</div>
+            <div class="command-eyebrow">Section Valve Timer</div>
             <div class="command-minutes-row">
               <span class="command-minutes-big num-tabular">${computed.valveMinutes}</span>
               <span class="command-minutes-unit">MIN</span>
             </div>
 
-            <div class="command-liters-pill num-tabular">
-              <span>💧 ${computed.targetLitersPerPalm} L / palm</span>
-              <span>·</span>
-              <span>🧂 ${computed.ecwDsm} dS/m</span>
+            <div class="command-stat-boxes">
+              <div class="command-stat-box">
+                <span class="csb-label">Water</span>
+                <span class="csb-value num-tabular">${computed.targetLitersPerPalm} L / palm</span>
+              </div>
+              <div class="command-stat-box">
+                <span class="csb-label">Salt</span>
+                <span class="csb-value num-tabular">${computed.ecwDsm.toFixed(1)} dS/m</span>
+              </div>
             </div>
 
             <div class="voice-box">
-              <div class="lang-pills">
+              <div class="lang-pills" role="group" aria-label="Voice Language">
                 ${WORKER_LANGUAGES.map(
                   (l) => `
-                  <button type="button" class="lang-pill ${state.workerLang === l.code ? 'active' : ''}" data-vlang="${l.code}">
-                    ${l.nativeLabel}
+                  <button
+                    type="button"
+                    class="lang-pill ${state.workerLang === l.code ? 'active' : ''}"
+                    data-vlang="${l.code}"
+                    title="${l.label}"
+                  >
+                    ${l.code.toUpperCase()}
                   </button>
                 `
                 ).join('')}
@@ -54,8 +65,8 @@ export function renderDailyCommandTab(root, { state, computed, updateState, refr
                 <span class="stitched-seg ${activeSegment === 2 ? 'speaking' : ''}">${voiceText.suffix}</span>
               </div>
 
-              <button type="button" class="btn-primary" id="play-voice-btn" style="width:100%; margin-top:8px;">
-                ${isSpeaking ? '⏹ Stop Voice' : `🔊 Play Voice (${voiceText.nativeLabel})`}
+              <button type="button" class="btn-primary" id="play-voice-btn" style="width:100%; min-height:42px;">
+                ${isSpeaking ? '⏹ Stop' : `🔊 Speak · ${langCodeUpper}`}
               </button>
             </div>
           </div>
@@ -65,18 +76,18 @@ export function renderDailyCommandTab(root, { state, computed, updateState, refr
           computed.safetyMode === 'safe_survival'
             ? `
           <section class="safety-banner survival">
-            <div class="safety-banner-title">⚠️ Safe Survival Mode (${computed.ecwDsm} dS/m)</div>
-            <div style="font-size:0.83rem;">
-              Do not exceed <strong>${computed.valveMinutes} min</strong> (${computed.targetLitersPerPalm} L) and do not plant young offshoots on this salty well.
+            <div class="safety-banner-title">⚠️ Survival Mode (${computed.ecwDsm.toFixed(1)} dS/m)</div>
+            <div style="font-size:0.79rem;">
+              Cap at <strong>${computed.valveMinutes} min</strong> (${computed.targetLitersPerPalm} L/palm) · Do not plant young offshoots.
             </div>
           </section>
         `
             : computed.safetyMode === 'mixing_active'
             ? `
           <section class="safety-banner mixing">
-            <div class="safety-banner-title">💧 Mix Sweet Water First</div>
-            <div style="font-size:0.84rem;">
-              Blend <strong class="num-tabular">${computed.sweetWaterMixPercent}% Sweet</strong> + <strong class="num-tabular">${computed.wellWaterMixPercent}% Well</strong> water.
+            <div class="safety-banner-title">💧 Sweet-Water Blend</div>
+            <div style="font-size:0.8rem;">
+              Mix <strong class="num-tabular">${computed.sweetWaterMixPercent}% Sweet</strong> + <strong class="num-tabular">${computed.wellWaterMixPercent}% Well</strong>.
             </div>
           </section>
         `

@@ -3,7 +3,8 @@ import {
   drawWellValveAndPipeline,
   drawHeroDatePalmAndBubbler,
   drawFarmWorker,
-  drawTenLiterBucketMeasurement
+  drawTenLiterBucketMeasurement,
+  drawSaltPenDipAnimation
 } from './farmArt.js';
 import { FarmParticleSystem } from './particles.js';
 import { sfx } from '../audio/soundEffects.js';
@@ -33,6 +34,9 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
   let elapsed = 0;
   let footstepTimer = 0;
   let windSoundTimer = 4.5;
+  let lastNearBubbler = null;
+
+  const SALT_DIP_DURATION_SEC = 2.4;
 
   const world = {
     workerNormX: 0.23,
@@ -58,8 +62,24 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
 
     interactionMode: 'none',
     measureElapsedSec: 0,
-    holdingSaltPen: false
+    saltDipElapsedSec: 0,
+    saltDipTargetEcw: 14.0,
+    pendingArrivalAction: null,
+    holdingSaltPen: false,
+
+    seasonalFlashTimer: 0,
+    seasonalFlashDuration: 2.0,
+    seasonalFlashEcw: 15.0,
+    seasonalFlashLabel: 'WEEK 12 CHECK'
   };
+
+  function getFirstBubblerNormX() {
+    return world.palmNormXs[0] - 0.02;
+  }
+
+  function isWorkerNearBubbler() {
+    return Math.abs(world.workerNormX - getFirstBubblerNormX()) <= 0.085;
+  }
 
   function resize() {
     const rect = canvasWrapEl.getBoundingClientRect();
@@ -85,24 +105,91 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     }
   }
 
+  function isBusyMeasuring() {
+    return (
+      world.interactionMode === 'measuring_10s' ||
+      world.interactionMode === 'measuring_salt'
+    );
+  }
+
   function walkWorkerToNormX(normX) {
-    if (world.interactionMode === 'measuring_10s') return;
+    if (isBusyMeasuring()) return;
+    world.pendingArrivalAction = null;
     world.targetNormX = Math.min(0.93, Math.max(0.11, normX));
   }
 
   function setMoveDirection(dir) {
-    if (world.interactionMode === 'measuring_10s') {
+    if (isBusyMeasuring()) {
       world.moveDirInput = 0;
       return;
     }
+    world.pendingArrivalAction = null;
     world.moveDirInput = dir;
     if (dir !== 0) {
       world.targetNormX = world.workerNormX;
     }
   }
 
+  function startTenSecondBucketMeasure() {
+    if (isBusyMeasuring()) return;
+    sfx.playValveTurn(true);
+    sfx.startBucketFill();
+    world.interactionMode = 'measuring_10s';
+    world.measureElapsedSec = 0;
+    world.valveOpen = true;
+    world.flowIntensity = 0.9;
+    world.facing = 1;
+    callbacks.onMeasureStarted?.();
+  }
+
+  function startDay1SaltPenDip(targetEcw = 14.0) {
+    if (isBusyMeasuring()) return;
+    sfx.playTap();
+    world.interactionMode = 'measuring_salt';
+    world.saltDipElapsedSec = 0;
+    world.saltDipTargetEcw = targetEcw;
+    world.holdingSaltPen = true;
+    world.facing = 1;
+    callbacks.onSaltDipStarted?.();
+  }
+
+  function triggerMeasureBubbler() {
+    if (isWorkerNearBubbler()) {
+      startTenSecondBucketMeasure();
+    } else {
+      world.targetNormX = getFirstBubblerNormX() - 0.03;
+      world.pendingArrivalAction = null;
+    }
+  }
+
+  function triggerSaltPenDip(targetEcw = 14.0) {
+    world.saltDipTargetEcw = targetEcw;
+    if (isWorkerNearBubbler()) {
+      startDay1SaltPenDip(targetEcw);
+    } else {
+      world.targetNormX = getFirstBubblerNormX() - 0.03;
+      world.pendingArrivalAction = 'salt_dip';
+    }
+  }
+
+  function triggerSeasonalSaltFlash({ ecwDsm, week }) {
+    world.targetNormX = getFirstBubblerNormX() - 0.03;
+    world.workerNormX = getFirstBubblerNormX() - 0.03;
+    world.facing = 1;
+    world.holdingSaltPen = true;
+    world.seasonalFlashEcw = ecwDsm;
+    world.seasonalFlashLabel = `WEEK ${week} SALT CHECK`;
+    world.seasonalFlashDuration = 0.78;
+    world.seasonalFlashTimer = 0.78;
+    sfx.playSoftSaltTick();
+  }
+
+  function isSeasonalFlashBusy() {
+    return world.seasonalFlashTimer > 0.14;
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
-    if (world.interactionMode === 'measuring_10s') return;
+    if (isBusyMeasuring()) return;
     const rect = canvas.getBoundingClientRect();
     const normX = (e.clientX - rect.left) / rect.width;
     walkWorkerToNormX(normX);
@@ -113,9 +200,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setMoveDirection(1);
   };
   const onKeyUp = (e) => {
-    if (
-      ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'].includes(e.key)
-    ) {
+    if (['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'].includes(e.key)) {
       setMoveDirection(0);
     }
   };
@@ -135,69 +220,28 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       sfx.playValveTurn(true);
       callbacks.onOpenLevel1Valve?.();
     } else if (mode === 'go_measure_bubbler') {
-      const firstBubblerNormX = world.palmNormXs[0] - 0.02;
-      const dist = Math.abs(world.workerNormX - firstBubblerNormX);
-      if (dist > 0.085) {
-        walkWorkerToNormX(firstBubblerNormX - 0.03);
-        return;
-      }
-      sfx.playValveTurn(true);
-      sfx.startBucketFill();
-      world.interactionMode = 'measuring_10s';
-      world.measureElapsedSec = 0;
-      world.valveOpen = true;
-      world.flowIntensity = 0.9;
-      world.facing = 1;
-      callbacks.onMeasureStarted?.();
+      triggerMeasureBubbler();
     } else if (mode === 'go_test_salt') {
-      const firstBubblerNormX = world.palmNormXs[0] - 0.02;
-      const dist = Math.abs(world.workerNormX - firstBubblerNormX);
-      if (dist > 0.085) {
-        walkWorkerToNormX(firstBubblerNormX - 0.03);
-        return;
-      }
-      world.holdingSaltPen = true;
-      sfx.playMeterBeep();
-      callbacks.onSaltPenSampled?.();
+      triggerSaltPenDip(world.saltDipTargetEcw);
     }
   });
 
-  function updateFloatingAnchor(pipeY, basinY, firstBubblerPos) {
+  function updateFloatingAnchor(pipeY) {
     const mode = world.interactionMode;
-    if (mode === 'none' || mode === 'measuring_10s') {
+    if (mode !== 'go_open_valve_l1') {
       anchorEl.style.display = 'none';
       return;
     }
 
-    if (mode === 'go_open_valve_l1') {
-      const vx = world.valveNormX * width;
-      const near = Math.abs(world.workerNormX - world.valveNormX) <= 0.08;
-      anchorEl.style.display = 'flex';
-      anchorEl.style.left = `${Math.min(width - 115, Math.max(125, vx + 16))}px`;
-      anchorEl.style.top = `${pipeY - 46}px`;
-      floatingBtn.className = 'world-action-btn warn-habit';
-      floatingBtn.textContent = near
-        ? 'Open Valve (275 L/day)'
-        : 'Walk to Valve →';
-    } else if (mode === 'go_measure_bubbler') {
-      const bx = firstBubblerPos.x;
-      const firstBubblerNormX = world.palmNormXs[0] - 0.02;
-      const near = Math.abs(world.workerNormX - firstBubblerNormX) <= 0.085;
-      anchorEl.style.display = 'flex';
-      anchorEl.style.left = `${Math.min(width - 90, Math.max(90, bx))}px`;
-      anchorEl.style.top = `${basinY - 28}px`;
-      floatingBtn.className = 'world-action-btn';
-      floatingBtn.textContent = near ? 'Measure' : 'Go to Bubbler →';
-    } else if (mode === 'go_test_salt') {
-      const bx = firstBubblerPos.x;
-      const firstBubblerNormX = world.palmNormXs[0] - 0.02;
-      const near = Math.abs(world.workerNormX - firstBubblerNormX) <= 0.085;
-      anchorEl.style.display = 'flex';
-      anchorEl.style.left = `${Math.min(width - 95, Math.max(95, bx))}px`;
-      anchorEl.style.top = `${basinY - 28}px`;
-      floatingBtn.className = 'world-action-btn';
-      floatingBtn.textContent = near ? 'Test Salt Pen' : 'Go to Bubbler →';
-    }
+    const vx = world.valveNormX * width;
+    const near = Math.abs(world.workerNormX - world.valveNormX) <= 0.08;
+    anchorEl.style.display = 'flex';
+    anchorEl.style.left = `${Math.min(width - 115, Math.max(125, vx + 16))}px`;
+    anchorEl.style.top = `${pipeY - 46}px`;
+    floatingBtn.className = 'world-action-btn warn-habit';
+    floatingBtn.textContent = near
+      ? 'Open Valve (275 L/day)'
+      : 'Walk to Valve →';
   }
 
   function tick(ts) {
@@ -210,6 +254,13 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       windSoundTimer = 13 + Math.random() * 6;
       if (world.valveOpen || world.interactionMode !== 'none') {
         sfx.playDesertWindGust();
+      }
+    }
+
+    if (world.seasonalFlashTimer > 0) {
+      world.seasonalFlashTimer = Math.max(0, world.seasonalFlashTimer - dt);
+      if (world.seasonalFlashTimer === 0) {
+        world.holdingSaltPen = false;
       }
     }
 
@@ -233,6 +284,17 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
           flowLpm: 15.0
         });
       }
+    } else if (world.interactionMode === 'measuring_salt') {
+      world.isWalking = false;
+      world.saltDipElapsedSec += dt;
+      const pct = Math.min(1, world.saltDipElapsedSec / SALT_DIP_DURATION_SEC);
+      callbacks.onSaltDipProgress?.(pct);
+
+      if (world.saltDipElapsedSec >= SALT_DIP_DURATION_SEC) {
+        sfx.playMeterBeep();
+        world.interactionMode = 'none';
+        callbacks.onSaltPenSampled?.({ ecwDsm: world.saltDipTargetEcw });
+      }
     } else if (world.moveDirInput !== 0) {
       world.workerNormX = Math.min(
         0.93,
@@ -250,10 +312,22 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
         world.isWalking = true;
       } else {
         world.isWalking = false;
+        if (world.pendingArrivalAction === 'salt_dip' && isWorkerNearBubbler()) {
+          world.pendingArrivalAction = null;
+          startDay1SaltPenDip(world.saltDipTargetEcw);
+        }
       }
     }
 
-    const groundWalkY = height * 0.91;
+    const nearNow = isWorkerNearBubbler();
+    if (nearNow !== lastNearBubbler) {
+      lastNearBubbler = nearNow;
+      callbacks.onProximityChange?.(nearNow);
+    }
+
+    const pipeY = height * 0.725;
+    const basinY = height * 0.775;
+    const groundWalkY = Math.min(height - 8, Math.max(basinY + 62, height * 0.925));
     if (world.isWalking) {
       world.walkPhase += dt * 13;
       footstepTimer -= dt;
@@ -276,8 +350,6 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
       et0: world.et0
     });
 
-    const pipeY = height * 0.745;
-    const basinY = height * 0.795;
     const palmScale = width < 520 ? 0.82 : 1.0;
 
     drawWellValveAndPipeline(ctx, {
@@ -294,6 +366,9 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     });
 
     const showDates = world.dayOfYear >= 135 && world.dayOfYear <= 285;
+    const saltOverlayActive =
+      world.interactionMode === 'measuring_salt' || world.seasonalFlashTimer > 0;
+
     const bubblerCoords = [];
     for (let i = 0; i < world.palmNormXs.length; i++) {
       const px = world.palmNormXs[i] * width;
@@ -314,6 +389,12 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
           i === 0 &&
           (world.interactionMode === 'go_measure_bubbler' ||
             world.interactionMode === 'go_test_salt'),
+        hideBubblerLabel:
+          i === 0 &&
+          (world.interactionMode === 'go_measure_bubbler' ||
+            world.interactionMode === 'measuring_10s' ||
+            world.interactionMode === 'go_test_salt' ||
+            saltOverlayActive),
         time: elapsed
       });
       bubblerCoords.push(coords);
@@ -337,13 +418,36 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     });
     particles.draw(ctx);
 
-    if (world.interactionMode === 'measuring_10s') {
+    if (world.interactionMode === 'measuring_10s' && bubblerCoords[0]) {
       const b0 = bubblerCoords[0];
       drawTenLiterBucketMeasurement(ctx, {
         bubblerX: b0.x,
         basinY,
         nozzleY: b0.nozzleY,
         progress0to1: Math.min(1, world.measureElapsedSec / 10.0)
+      });
+    }
+
+    if (world.interactionMode === 'measuring_salt' && bubblerCoords[0]) {
+      const b0 = bubblerCoords[0];
+      drawSaltPenDipAnimation(ctx, {
+        bubblerX: b0.x,
+        basinY,
+        nozzleY: b0.nozzleY,
+        progress0to1: Math.min(1, world.saltDipElapsedSec / SALT_DIP_DURATION_SEC),
+        targetEcwDsm: world.saltDipTargetEcw,
+        weekLabel: 'WEEK 1 SALT PEN'
+      });
+    } else if (world.seasonalFlashTimer > 0 && bubblerCoords[0]) {
+      const b0 = bubblerCoords[0];
+      const elapsedFlash = world.seasonalFlashDuration - world.seasonalFlashTimer;
+      drawSaltPenDipAnimation(ctx, {
+        bubblerX: b0.x,
+        basinY,
+        nozzleY: b0.nozzleY,
+        progress0to1: Math.min(1, elapsedFlash / 0.28),
+        targetEcwDsm: world.seasonalFlashEcw,
+        weekLabel: world.seasonalFlashLabel
       });
     }
 
@@ -363,7 +467,7 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     ctx.restore();
 
     if (bubblerCoords[0]) {
-      updateFloatingAnchor(pipeY, basinY, bubblerCoords[0]);
+      updateFloatingAnchor(pipeY);
     }
 
     rafId = requestAnimationFrame(tick);
@@ -375,6 +479,11 @@ export function createFarmCanvasController(canvasWrapEl, callbacks = {}) {
     setWorldState,
     walkWorkerToNormX,
     setMoveDirection,
+    isWorkerNearBubbler,
+    triggerMeasureBubbler,
+    triggerSaltPenDip,
+    triggerSeasonalSaltFlash,
+    isSeasonalFlashBusy,
     destroy() {
       if (rafId) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();

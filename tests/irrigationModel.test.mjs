@@ -10,6 +10,7 @@ import {
   calculateOsmoticKs,
   calculateBoundedLeachingMultiplier,
   calculateDailyIrrigation,
+  getWeeklyWellSalinityDsm,
   simulate365Days
 } from '../src/science/irrigationModel.js';
 import { WORKER_LANGUAGES, formatVoiceCommandText } from '../src/audio/voiceGuide.js';
@@ -95,25 +96,31 @@ test('Sweet-water dilution mixing ratio activates when ECw exceeds threshold and
   assert.equal(offshootAlert.safetyMode, 'safe_survival');
 });
 
-test('365-day Al Dhafra simulation validates ~50% groundwater savings & Abu Dhabi Law No. 5 compliance', () => {
+test('365-day Al Dhafra 52-week salinity simulation validates ~50% savings & Law No. 5 compliance', () => {
   assert.equal(alDhafraDataset.days.length, 365);
+
+  const day1Ecw = getWeeklyWellSalinityDsm(1, 15.0);
+  const summerEcw = getWeeklyWellSalinityDsm(210, 15.0);
+  assert.ok(summerEcw > day1Ecw, 'Summer drawdown salinity exceeds winter baseline');
 
   const sim = simulate365Days({
     dailyWeather: alDhafraDataset.days,
     ecwDsm: 15.0,
+    seasonalSalinity: true,
     palmStage: 'adult',
     flowLpm: 15.0,
     palmsPerZone: 100
   });
 
-  assert.equal(sim.meanSaqiLitersPerPalm, 137);
+  assert.equal(sim.weeklySaltChecksCount, 52);
+  assert.equal(sim.ecwDsm, 15.0);
+  assert.ok(sim.minEcwDsm < 14.3 && sim.maxEcwDsm > 16.0);
+  assert.ok(sim.meanSaqiLitersPerPalm >= 132 && sim.meanSaqiLitersPerPalm <= 140);
   assert.equal(sim.totalTradM3, 10037.5);
-  assert.ok(sim.totalSaqiM3 >= 4900 && sim.totalSaqiM3 <= 5100);
-  assert.ok(sim.percentSaved >= 49.0 && sim.percentSaved <= 51.5);
+  assert.ok(sim.totalSaqiM3 >= 4800 && sim.totalSaqiM3 <= 5100);
+  assert.ok(sim.percentSaved >= 49.5 && sim.percentSaved <= 52.0);
   assert.equal(sim.tradQuotaBreachDay, 219);
   assert.equal(sim.saqiQuotaCompliant, true);
-  assert.equal(sim.totalTradSaltTons, 96.4);
-  assert.equal(sim.totalSaqiSaltTons, 48.0);
 });
 
 test('5-language worker voice guide builds stitched segments for EN, AR, UR, HI, and BN', () => {

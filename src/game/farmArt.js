@@ -625,7 +625,17 @@ export function drawWellValveAndPipeline(
   ctx.stroke();
   ctx.restore();
 
-  drawWorldLabelPill(ctx, valveX, pipeY + 23, 'Valve · محبس');
+  if (!highlightValve) {
+    const valveLabelX = valveX - 6;
+    const valveLabelY = pipeY - 46;
+    ctx.strokeStyle = 'rgba(20, 40, 29, 0.4)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(valveX, valveLabelY + 6);
+    ctx.lineTo(valveX, pipeY - 36);
+    ctx.stroke();
+    drawWorldLabelPill(ctx, valveLabelX, valveLabelY, 'Valve · محبس');
+  }
   ctx.restore();
 }
 
@@ -660,6 +670,7 @@ export function drawHeroDatePalmAndBubbler(
     showRipeningDates = false,
     isCalibrationPalm = false,
     highlightBubbler = false,
+    hideBubblerLabel = false,
     time = 0
   }
 ) {
@@ -983,8 +994,16 @@ export function drawHeroDatePalmAndBubbler(
     ctx.fill();
   }
 
-  if (isCalibrationPalm) {
-    drawWorldLabelPill(ctx, x, basinY + 24 * scale, 'Bubbler · فوارة');
+  if (isCalibrationPalm && !hideBubblerLabel) {
+    const bubblerLabelX = bubblerX - 2 * scale;
+    const bubblerLabelY = nozzleY - 17 * scale;
+    ctx.strokeStyle = 'rgba(20, 40, 29, 0.4)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(bubblerX, bubblerLabelY + 6);
+    ctx.lineTo(bubblerX, nozzleY - 7 * scale);
+    ctx.stroke();
+    drawWorldLabelPill(ctx, bubblerLabelX, bubblerLabelY, 'Bubbler · فوارة');
   }
 
   ctx.restore();
@@ -1282,6 +1301,136 @@ export function drawTenLiterBucketMeasurement(
   ctx.fillStyle = '#0B6B43';
   ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
   ctx.fillText('10L Test', ringX + 6, ringY + 4);
+
+  ctx.restore();
+}
+
+export function drawSaltPenDipAnimation(
+  ctx,
+  {
+    bubblerX,
+    basinY,
+    nozzleY,
+    progress0to1 = 1,
+    targetEcwDsm = 14.0,
+    weekLabel = 'SALT PEN TEST'
+  }
+) {
+  ctx.save();
+  const cupX = bubblerX + 10;
+  const cupY = basinY + 4;
+  const pct = Math.min(1, Math.max(0, progress0to1));
+  const dipT = Math.min(1, pct / 0.35);
+  const readT = pct < 0.25 ? 0 : Math.min(1, (pct - 0.25) / 0.35);
+  const locked = pct >= 0.6;
+
+  ctx.fillStyle = 'rgba(250, 252, 255, 0.88)';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(cupX - 7, cupY - 14);
+  ctx.lineTo(cupX + 7, cupY - 14);
+  ctx.lineTo(cupX + 5.5, cupY);
+  ctx.lineTo(cupX - 5.5, cupY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2B93D4';
+  ctx.fillRect(cupX - 5.2, cupY - 10, 10.4, 9);
+  ctx.stroke();
+
+  const groundPenY = cupY - 27 + dipT * 10;
+  ctx.fillStyle = '#0B6B43';
+  ctx.beginPath();
+  ctx.roundRect(cupX - 2.5, groundPenY, 5, 14, 2);
+  ctx.fill();
+  ctx.stroke();
+
+  const cardW = 152;
+  const cardH = 58;
+  const cardX = Math.max(84, bubblerX + 12);
+  const cardY = nozzleY - 46;
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = locked && targetEcwDsm >= 15.5 ? '#B2590E' : INK;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect(cardX - cardW / 2, cardY - cardH / 2, cardW, cardH, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.moveTo(cardX - 10, cardY + cardH / 2 - 1);
+  ctx.lineTo(cardX - 4, cardY + cardH / 2 + 6);
+  ctx.lineTo(cardX + 2, cardY + cardH / 2 - 1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  const bkx = cardX - 48;
+  const bky = cardY + 18;
+  ctx.fillStyle = '#EBF6FC';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.7;
+  ctx.beginPath();
+  ctx.moveTo(bkx - 12, bky - 22);
+  ctx.lineTo(bkx + 12, bky - 22);
+  ctx.lineTo(bkx + 10, bky);
+  ctx.lineTo(bkx - 10, bky);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#3196D6';
+  ctx.beginPath();
+  ctx.moveTo(bkx - 10.5, bky - 13);
+  ctx.lineTo(bkx + 10.5, bky - 13);
+  ctx.lineTo(bkx + 9.5, bky - 1);
+  ctx.lineTo(bkx - 9.5, bky - 1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  const penTopY = cardY - 24 + dipT * 9;
+  ctx.fillStyle = '#9BA8A1';
+  ctx.fillRect(bkx - 2, penTopY + 21, 4, 5);
+  ctx.fillStyle = '#0B6B43';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(bkx - 5, penTopY, 10, 22, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#C6D9AE';
+  ctx.fillRect(bkx - 3.2, penTopY + 5, 6.4, 7);
+
+  if (dipT >= 0.85) {
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(bkx, bky - 12.5, 4 + (pct % 0.35) * 14, 1.8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const rx = cardX - 24;
+  ctx.fillStyle = '#5C7065';
+  ctx.font = '800 8.5px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(weekLabel, rx, cardY - 11);
+
+  ctx.fillStyle = locked ? '#BCCCA6' : '#D5DEC6';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(rx, cardY - 5, 88, 24, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  const shownVal = locked
+    ? targetEcwDsm.toFixed(1)
+    : (targetEcwDsm * (0.78 + readT * 0.22)).toFixed(1);
+  ctx.fillStyle = '#14281D';
+  ctx.font = '800 12.5px "JetBrains Mono", monospace';
+  ctx.fillText(`${shownVal} dS/m`, rx + 7, cardY + 11);
 
   ctx.restore();
 }

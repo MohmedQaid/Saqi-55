@@ -17,17 +17,20 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
   const flowLpm = calculateBubblerFlowLpm(state.bucketSeconds);
 
   root.innerHTML = `
-    <section class="ed-card">
-      <h2 style="margin:0 0 4px; font-size:1.15rem; font-weight:800;">Farm Setup</h2>
+    <section class="ed-card" style="padding:16px;">
+      <div class="setup-card-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h2 style="margin:0; font-size:1.02rem; font-weight:800;">One-Time Farm Setup</h2>
+          <span class="ed-badge mint">Once</span>
+        </div>
+        <button type="button" class="preset-chip" id="close-setup-top-btn">Done</button>
+      </div>
 
       <div class="field-group">
         <div class="field-label">
-          <span>Farm Location</span>
-          <span style="font-size:0.8rem; color:var(--emerald);">${state.locationName}</span>
+          <span>Location</span>
+          <button type="button" class="preset-chip" id="gps-locate-btn">📍 Phone GPS</button>
         </div>
-        <button type="button" class="btn-secondary" id="gps-locate-btn" style="width:100%;">
-          📍 Locate via Phone GPS
-        </button>
         <div id="gps-status-msg" class="field-hint" style="display:none;"></div>
         <div class="preset-chips">
           ${UAE_PRESETS.map(
@@ -46,60 +49,76 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
 
       <div class="field-group">
         <div class="field-label">
-          <span>10-Liter Bucket Fill Time</span>
+          <span>10L Bucket Speed</span>
           <span class="ed-badge water num-tabular" id="flow-badge">${Math.round(flowLpm)} L/min</span>
         </div>
         <div class="stopwatch-box">
-          <div class="stopwatch-readout num-tabular" id="stopwatch-display">${Number(state.bucketSeconds).toFixed(1)} s</div>
-          <button type="button" class="btn-primary" id="stopwatch-btn" style="min-height:42px; padding:8px 18px;">
-            Start Timer
-          </button>
+          <div class="stopwatch-readout num-tabular" id="stopwatch-display">${Number(state.bucketSeconds).toFixed(1)}s</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input
+              id="manual-seconds-input"
+              type="number"
+              min="5"
+              max="240"
+              step="1"
+              class="ed-input num-tabular"
+              value="${Math.round(state.bucketSeconds)}"
+              aria-label="Bucket seconds"
+              style="width:74px; text-align:center; padding:4px 6px;"
+            />
+            <button type="button" class="btn-primary" id="stopwatch-btn" style="min-height:38px; padding:6px 13px; font-size:0.8rem;">
+              Timer
+            </button>
+          </div>
         </div>
-        <div class="input-row">
-          <label for="manual-seconds-input" style="font-size:0.8rem; font-weight:700;">Seconds:</label>
-          <input id="manual-seconds-input" type="number" min="5" max="240" step="1" class="ed-input num-tabular" value="${Math.round(state.bucketSeconds)}" style="max-width:100px;" />
+      </div>
+
+      <div class="field-two-col">
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="field-label"><span>Palm Stage</span></div>
+          <div class="seg-toggle">
+            <button type="button" class="seg-option ${state.palmStage === 'adult' ? 'active' : ''}" data-stage="adult">
+              Adult
+            </button>
+            <button type="button" class="seg-option ${state.palmStage === 'offshoot' ? 'active' : ''}" data-stage="offshoot">
+              Offshoot
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="field-label"><span>Sweet Tank</span></div>
+          <div class="seg-toggle">
+            <button type="button" class="seg-option ${!state.hasSweetWater ? 'active' : ''}" data-sweet="false">
+              No
+            </button>
+            <button type="button" class="seg-option ${state.hasSweetWater ? 'active' : ''}" data-sweet="true">
+              Yes
+            </button>
+          </div>
         </div>
       </div>
 
       <div class="field-group">
-        <div class="field-label"><span>Palm Stage</span></div>
-        <div class="seg-toggle">
-          <button type="button" class="seg-option ${state.palmStage === 'adult' ? 'active' : ''}" data-stage="adult">
-            🌴 Adult Palms
-          </button>
-          <button type="button" class="seg-option ${state.palmStage === 'offshoot' ? 'active' : ''}" data-stage="offshoot">
-            🌱 Offshoots
-          </button>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <div class="field-label"><span>Sweet Water Tank</span></div>
-        <div class="seg-toggle">
-          <button type="button" class="seg-option ${!state.hasSweetWater ? 'active' : ''}" data-sweet="false">
-            No Tank
-          </button>
-          <button type="button" class="seg-option ${state.hasSweetWater ? 'active' : ''}" data-sweet="true">
-            Available
-          </button>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <div class="field-label"><span>Voice Language</span></div>
+        <div class="field-label"><span>Default Voice</span></div>
         <div class="lang-pills" style="margin-bottom:0;">
           ${WORKER_LANGUAGES.map(
             (l) => `
-            <button type="button" class="lang-pill ${state.workerLang === l.code ? 'active' : ''}" data-lang="${l.code}">
-              ${l.nativeLabel}
+            <button
+              type="button"
+              class="lang-pill ${state.workerLang === l.code ? 'active' : ''}"
+              data-lang="${l.code}"
+              title="${l.label}"
+            >
+              ${l.code.toUpperCase()}
             </button>
           `
           ).join('')}
         </div>
       </div>
 
-      <button type="button" class="btn-primary" id="save-setup-btn" style="width:100%; margin-top:12px;">
-        Save Setup →
+      <button type="button" class="btn-primary" id="save-setup-btn" style="width:100%; min-height:42px; margin-top:10px;">
+        Save Setup
       </button>
     </section>
   `;
@@ -128,7 +147,7 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
       },
       () => {
         gpsBtn.disabled = false;
-        gpsBtn.textContent = '📍 Locate via Phone GPS';
+        gpsBtn.textContent = '📍 Phone GPS';
         gpsMsg.style.display = 'block';
         gpsMsg.textContent = 'GPS skipped — using Al Dhafra.';
       },
@@ -136,7 +155,7 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
     );
   });
 
-  root.querySelectorAll('.preset-chip').forEach((chip) => {
+  root.querySelectorAll('[data-lat]').forEach((chip) => {
     chip.addEventListener('click', async () => {
       sfx.playTap();
       updateState({
@@ -158,12 +177,12 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
     if (!running) {
       running = true;
       timerStartMs = performance.now();
-      swBtn.textContent = 'Stop (10L Full)';
+      swBtn.textContent = 'Stop';
       swBtn.classList.add('btn-amber');
       sfx.startBucketFill();
       timerInterval = setInterval(() => {
         const elapsed = (performance.now() - timerStartMs) / 1000;
-        swDisplay.textContent = `${elapsed.toFixed(1)} s`;
+        swDisplay.textContent = `${elapsed.toFixed(1)}s`;
         sfx.updateBucketFillProgress(Math.min(1, elapsed / 40));
       }, 80);
     } else {
@@ -179,7 +198,7 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
   manualSecInput?.addEventListener('change', () => {
     const val = Math.min(240, Math.max(4, Number(manualSecInput.value) || 40));
     const q = calculateBubblerFlowLpm(val);
-    swDisplay.textContent = `${val.toFixed(1)} s`;
+    swDisplay.textContent = `${val.toFixed(1)}s`;
     flowBadge.textContent = `${Math.round(q)} L/min`;
     updateState({ bucketSeconds: val }, { skipRender: true });
   });
@@ -205,10 +224,13 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
     });
   });
 
-  root.querySelector('#save-setup-btn')?.addEventListener('click', () => {
+  const closeSetup = () => {
     sfx.playTap();
-    updateState({ activeTab: 'daily' });
-  });
+    updateState({ setupOpen: false });
+  };
+
+  root.querySelector('#close-setup-top-btn')?.addEventListener('click', closeSetup);
+  root.querySelector('#save-setup-btn')?.addEventListener('click', closeSetup);
 
   return () => {
     if (timerInterval) clearInterval(timerInterval);

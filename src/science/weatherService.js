@@ -10,7 +10,8 @@ export async function loadBundledAlDhafraWeather() {
     return bundledDatasetMemory;
   }
   try {
-    const res = await fetch('/data/al-dhafra-2025-et0.json');
+    const dataUrl = new URL('../../data/al-dhafra-2025-et0.json', import.meta.url);
+    const res = await fetch(dataUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     bundledDatasetMemory = json;

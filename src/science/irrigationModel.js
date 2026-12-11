@@ -198,9 +198,24 @@ export function calculateDailyIrrigation({
   };
 }
 
+// Weekly Al Dhafra well salinity profile (52 weekly EC-pen checks across winter recharge & summer drawdown)
+export function getWeeklyWellSalinityDsm(dayNumber = 1, baseEcwDsm = 15.0) {
+  const weekIndex = Math.min(51, Math.max(0, Math.floor((Math.max(1, dayNumber) - 1) / 7)));
+  const seasonal = -1.2 * Math.cos(((weekIndex - 3) / 52) * 2 * Math.PI);
+  const aquiferWave = 0.22 * Math.sin(weekIndex * 0.75 + 0.4);
+  const raw = baseEcwDsm + seasonal + aquiferWave;
+  return Number(
+    Math.min(
+      MODEL_CONSTANTS.MAX_VALID_ECW_DSM,
+      Math.max(MODEL_CONSTANTS.MIN_VALID_ECW_DSM, raw)
+    ).toFixed(1)
+  );
+}
+
 export function simulate365Days({
   dailyWeather = [],
   ecwDsm = 15.0,
+  seasonalSalinity = true,
   palmStage = 'adult',
   flowLpm = MODEL_CONSTANTS.DEFAULT_FLOW_LPM,
   palmsPerZone = MODEL_CONSTANTS.DEFAULT_PALMS_PER_ZONE,
@@ -208,7 +223,6 @@ export function simulate365Days({
 } = {}) {
   const quotaM3 =
     (MODEL_CONSTANTS.LAW_NO_5_QUOTA_M3_PER_100_PALMS * palmsPerZone) / 100;
-  const saltGramsPerLiter = MODEL_CONSTANTS.SALT_GRAMS_PER_LITER_PER_DSM * ecwDsm;
   const traditionalValveMinutes = Math.round(
     MODEL_CONSTANTS.TRADITIONAL_FIXED_LITERS_PER_DAY / flowLpm
   );
@@ -217,6 +231,9 @@ export function simulate365Days({
   let cumSaqiLiters = 0;
   let cumTradSaltKg = 0;
   let cumSaqiSaltKg = 0;
+  let sumEcw = 0;
+  let minEcw = Infinity;
+  let maxEcw = -Infinity;
 
   let tradQuotaBreachDay = null;
   let saqiQuotaBreachDay = null;
@@ -228,12 +245,23 @@ export function simulate365Days({
 
   const days = dailyWeather.map((entry, idx) => {
     const dayNumber = idx + 1;
+    const weekNumber = Math.min(52, Math.floor(idx / 7) + 1);
+    const isWeeklyCheckDay = idx % 7 === 0;
+    const dayEcw = seasonalSalinity
+      ? getWeeklyWellSalinityDsm(dayNumber, ecwDsm)
+      : ecwDsm;
+
+    sumEcw += dayEcw;
+    if (dayEcw < minEcw) minEcw = dayEcw;
+    if (dayEcw > maxEcw) maxEcw = dayEcw;
+
+    const saltGramsPerLiter = MODEL_CONSTANTS.SALT_GRAMS_PER_LITER_PER_DSM * dayEcw;
     const et0 = Number(entry.et0) || 6.4;
     const tempMax = Number(entry.tempMax) || 34.0;
 
     const saqi = calculateDailyIrrigation({
       et0MmDay: et0,
-      ecwDsm,
+      ecwDsm: dayEcw,
       palmStage,
       flowLpm,
       palmsPerZone,
@@ -267,12 +295,15 @@ export function simulate365Days({
     tradSoilEce = Math.min(26.5, tradSoilEce + (excessUnabsorbedLiters / 275) * 0.042);
     tradSurfaceCrust = Math.min(0.95, tradSurfaceCrust + (excessUnabsorbedLiters / 275) * 0.0038);
 
-    const targetEquilibriumEce = 8.2 + ecwDsm * 0.24;
+    const targetEquilibriumEce = 8.2 + dayEcw * 0.24;
     saqiSoilEce += (targetEquilibriumEce - saqiSoilEce) * 0.04;
     saqiSurfaceCrust = Math.min(0.14, 0.04 + (dayNumber / 365) * 0.06);
 
     return {
       day: dayNumber,
+      week: weekNumber,
+      isWeeklyCheckDay,
+      ecwDsm: dayEcw,
       date: entry.date || `2025-D${dayNumber}`,
       monthIndex: entry.monthIndex ?? Math.min(11, Math.floor((dayNumber - 1) / 30.42)),
       et0,
@@ -319,9 +350,15 @@ export function simulate365Days({
         )
       : 7.48;
 
+  const meanEcwDsm =
+    days.length > 0 ? Number((sumEcw / days.length).toFixed(1)) : ecwDsm;
+
   return {
     palmsPerZone,
-    ecwDsm,
+    ecwDsm: meanEcwDsm,
+    minEcwDsm: Number.isFinite(minEcw) ? minEcw : ecwDsm,
+    maxEcwDsm: Number.isFinite(maxEcw) ? maxEcw : ecwDsm,
+    weeklySaltChecksCount: 52,
     flowLpm,
     quotaM3,
     meanEt0,

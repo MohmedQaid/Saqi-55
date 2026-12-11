@@ -12,8 +12,16 @@ import { renderDailyCommandTab } from './dailyCommandTab.js';
 
 const APP_STATE_KEY = 'saqi55_farmer_pwa_state_v1';
 
+const GEAR_ICON_SVG = `
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="10" cy="10" r="2.7"></circle>
+    <path d="M16.2 12.3a1.3 1.3 0 0 0 .26 1.43l.05.05a1.58 1.58 0 1 1-2.23 2.23l-.05-.05a1.3 1.3 0 0 0-1.43-.26 1.3 1.3 0 0 0-.8 1.2v.14a1.58 1.58 0 1 1-3.16 0V17a1.3 1.3 0 0 0-.85-1.2 1.3 1.3 0 0 0-1.43.26l-.05.05a1.58 1.58 0 1 1-2.23-2.23l.05-.05a1.3 1.3 0 0 0 .26-1.43 1.3 1.3 0 0 0-1.2-.8H3.2a1.58 1.58 0 1 1 0-3.16h.14a1.3 1.3 0 0 0 1.2-.85 1.3 1.3 0 0 0-.26-1.43l-.05-.05a1.58 1.58 0 1 1 2.23-2.23l.05.05a1.3 1.3 0 0 0 1.43.26h.06a1.3 1.3 0 0 0 .79-1.2V3.2a1.58 1.58 0 1 1 3.16 0v.14a1.3 1.3 0 0 0 .8 1.2 1.3 1.3 0 0 0 1.43-.26l.05-.05a1.58 1.58 0 1 1 2.23 2.23l-.05.05a1.3 1.3 0 0 0-.26 1.43v.06a1.3 1.3 0 0 0 1.2.79h.14a1.58 1.58 0 1 1 0 3.16H17a1.3 1.3 0 0 0-1.2.8z"></path>
+  </svg>
+`;
+
 const DEFAULT_STATE = {
   activeTab: 'daily',
+  setupOpen: false,
   latitude: MODEL_CONSTANTS.AL_DHAFRA_COORDS.latitude,
   longitude: MODEL_CONSTANTS.AL_DHAFRA_COORDS.longitude,
   locationName: 'Al Dhafra',
@@ -35,7 +43,12 @@ function loadPersistedState() {
   try {
     const raw = localStorage.getItem(APP_STATE_KEY);
     if (!raw) return { ...DEFAULT_STATE };
-    return { ...DEFAULT_STATE, ...JSON.parse(raw), weatherLoading: false };
+    const parsed = { ...DEFAULT_STATE, ...JSON.parse(raw), weatherLoading: false };
+    if (parsed.activeTab !== 'salt' && parsed.activeTab !== 'daily') {
+      parsed.activeTab = 'daily';
+    }
+    parsed.setupOpen = false;
+    return parsed;
   } catch {
     return { ...DEFAULT_STATE };
   }
@@ -45,7 +58,7 @@ function savePersistedState(state) {
   try {
     localStorage.setItem(
       APP_STATE_KEY,
-      JSON.stringify({ ...state, weatherLoading: false })
+      JSON.stringify({ ...state, setupOpen: false, weatherLoading: false })
     );
   } catch {}
 }
@@ -94,39 +107,70 @@ export function mountFarmerApp(container) {
       cleanupCurrentTab = null;
     }
 
+    const flowLpm = Math.round(calculateBubblerFlowLpm(state.bucketSeconds));
+    const stageShort = state.palmStage === 'offshoot' ? 'Offshoot' : 'Adult';
+
     container.innerHTML = `
-      <div class="pwa-shell">
-        <nav class="pwa-tabs" aria-label="Farmer App Steps">
-          <button type="button" class="pwa-tab-btn ${state.activeTab === 'daily' ? 'active' : ''}" data-tab="daily">
-            <span class="tab-step">Today</span>
-            <span>Valve Time</span>
+      <div class="pwa-shell" dir="ltr">
+        <header class="pwa-topbar">
+          <div class="pwa-farm-summary">
+            <span>📍 ${state.locationName}</span>
+            <span class="pwa-summary-dot">·</span>
+            <span class="num-tabular">${flowLpm} L/m</span>
+            <span class="pwa-summary-dot">·</span>
+            <span>${stageShort}</span>
+          </div>
+          <button
+            type="button"
+            class="pwa-settings-btn ${state.setupOpen ? 'active' : ''}"
+            id="pwa-setup-toggle-btn"
+            aria-expanded="${state.setupOpen}"
+            title="One-Time Farm Setup"
+          >
+            ${GEAR_ICON_SVG}
+            <span>${state.setupOpen ? 'Close' : 'Setup'}</span>
           </button>
-          <button type="button" class="pwa-tab-btn ${state.activeTab === 'salt' ? 'active' : ''}" data-tab="salt">
-            <span class="tab-step">Weekly</span>
-            <span>Salt Pen</span>
-          </button>
-          <button type="button" class="pwa-tab-btn ${state.activeTab === 'setup' ? 'active' : ''}" data-tab="setup">
-            <span class="tab-step">Once</span>
-            <span>Setup</span>
-          </button>
-        </nav>
+        </header>
+
+        ${
+          state.setupOpen
+            ? ''
+            : `
+          <nav class="pwa-tabs" aria-label="Routine Steps">
+            <button type="button" class="pwa-tab-btn ${state.activeTab === 'salt' ? 'active' : ''}" data-tab="salt">
+              <span class="tab-step">Weekly</span>
+              <span>Salt Pen</span>
+            </button>
+            <button type="button" class="pwa-tab-btn ${state.activeTab === 'daily' ? 'active' : ''}" data-tab="daily">
+              <span class="tab-step">Daily</span>
+              <span>Valve Timer</span>
+            </button>
+          </nav>
+        `
+        }
 
         <div id="pwa-tab-body"></div>
       </div>
     `;
 
+    container.querySelector('#pwa-setup-toggle-btn')?.addEventListener('click', () => {
+      sfx.playTap();
+      stopVoiceCommand();
+      updateState({ setupOpen: !state.setupOpen });
+    });
+
     container.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         sfx.playTap();
         stopVoiceCommand();
-        updateState({ activeTab: btn.dataset.tab });
+        updateState({ activeTab: btn.dataset.tab, setupOpen: false });
       });
     });
 
     const tabBody = container.querySelector('#pwa-tab-body');
     const computed = getComputedIrrigation();
 
-    if (state.activeTab === 'setup') {
+    if (state.setupOpen) {
       cleanupCurrentTab = renderSetupTab(tabBody, {
         state,
         updateState,

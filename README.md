@@ -90,7 +90,12 @@ One unified entry page ([`index.html`](./index.html), live at [**saqi-55.netlify
 
 ### Open Datasets Used
 - **Live Daily Weather (`/app`):** [Open-Meteo Forecast API (Al Dhafra `23.65°N, 53.70°E`)](https://api.open-meteo.com/v1/forecast?latitude=23.65&longitude=53.70&daily=et0_fao_evapotranspiration,temperature_2m_max&timezone=Asia%2FDubai) (`et0_fao_evapotranspiration`, CC BY 4.0).
-- **365-Day 2025 Weather (`/sim`):** [Open-Meteo ERA5 Historical Archive (`2025-01-01` to `2025-12-31`)](https://archive-api.open-meteo.com/v1/archive?latitude=23.65&longitude=53.70&start_date=2025-01-01&end_date=2025-12-31&daily=et0_fao_evapotranspiration,temperature_2m_max&timezone=Asia%2FDubai), with [`data/al-dhafra-2025-et0.json`](./data/al-dhafra-2025-et0.json) as offline fallback (`57%` saved / `4,321 m³` on live 2025 ERA5; `51%` saved / `4,904 m³` on offline fallback).
+- **365-Day 2025 Weather (`/sim`):** [Open-Meteo ERA5 Historical Archive (`2025-01-01` to `2025-12-31`)](https://archive-api.open-meteo.com/v1/archive?latitude=23.65&longitude=53.70&start_date=2025-01-01&end_date=2025-12-31&daily=et0_fao_evapotranspiration,temperature_2m_max&timezone=Asia%2FDubai), with [`data/al-dhafra-2025-et0.json`](./data/al-dhafra-2025-et0.json) as the bundled offline fallback (`57%` saved / `4,321 m³` on live 2025 ERA5; `51%` saved / `4,904 m³` on offline fallback).
+
+### Simulation Data & Farm Assumptions
+Our simulation uses real historical Al Dhafra weather (`ET0` from Open-Meteo, backed offline by [`data/al-dhafra-2025-et0.json`](./data/al-dhafra-2025-et0.json)). Because well salinity (`ECw`) and bubbler flow speed (`Q`) differ from farm to farm, the simulation sets standard baseline values — **not** tuned to inflate results:
+- **Bubbler speed (`40 s` for 10 L → `15.0 L/min`):** Does **not** alter any water-savings statistic (`m³`, `% saved`, or salt tons). In `Minutes = round(V / Q)`, flow rate only converts the already-calculated daily liter target `V` into valve open minutes.
+- **Well salinity (`13.6–16.4 dS/m`, `15.0 dS/m` mean):** Taken directly from the published `15 dS/m` (`S3`) saline groundwater benchmark in [Al-Muaini et al. (2019)](#research--legal-citations), not chosen to skew savings (even fresher `5 dS/m` wells save `~25%` in the same study). On real farms, the Farmer App measures both inputs on-site.
 
 ### All Variables Used in the 365-Day Simulation
 Every parameter driving the end-of-game numbers in [`src/science/irrigationModel.js`](./src/science/irrigationModel.js):
@@ -201,3 +206,11 @@ npm test       # Run unit tests
 
 > [!NOTE]
 > **Student Team Note:** We are students, not agricultural scientists or hydrologists. We do not claim deep personal expertise over every empirical soil-salinity constant; instead, every number and equation above was taken directly from the cited UAE date-palm research ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 guidelines ([Allen et al., 1998](#research--legal-citations)) and cross-checked across multiple sources.
+
+<br/>
+
+## Project Contributors
+
+1. Mohammed Ahmed Abdulnoor Ahmed
+2. Ahmed Aidarous Mohamed Alkaff
+3. Khalid Ahmed Al Khawaldah

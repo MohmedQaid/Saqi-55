@@ -4,23 +4,19 @@
 
 <img src="./assets/readme/01-hero.svg" alt="SAQI 55: Daily date-palm valve minutes for salty UAE wells" width="100%" />
 
-<br/><br/>
-
-<p>
-  <strong>Live Demo (Simulation &amp; Farmer App):</strong>
-  <a href="https://saqi-55.netlify.app"><strong>https://saqi-55.netlify.app</strong></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="./SAQI-55-Brief.pdf"><strong>2-Page Executive Brief (PDF)</strong></a>
-</p>
-
-<a href="#brief"><strong>Brief</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="#game--prototype"><strong>Game &amp; App</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="#open-data-variables--citations"><strong>Data, Variables &amp; Law</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="#farm-rollout--production-plan"><strong>Farm Rollout Plan</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="#deployment--files"><strong>Netlify &amp; Files</strong></a> &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="#math-background"><strong>Math Background (Bottom)</strong></a>
-
 </div>
+
+<br/>
+
+**Live Demo (Simulation & Farmer App):** [https://saqi-55.netlify.app](https://saqi-55.netlify.app)
+
+- [2-Page Executive Brief (PDF)](./SAQI-55-Brief.pdf)
+- [Brief](#brief)
+- [Game, Farmer App & Offline PWA](#game--prototype)
+- [Open Data, Variables & Citations](#open-data-variables--citations)
+- [Farm Rollout & Production Plan](#farm-rollout--production-plan)
+- [Running Locally & Files](#running-locally--files)
+- [Math Background (Bottom)](#math-background)
 
 <br/>
 
@@ -31,7 +27,7 @@
 - **Why Research Says It Fails:** About **97%** of Abu Dhabi groundwater is brackish/saline and wells are pumped **20× faster** than natural recharge ([EAD, 2025](#research--legal-citations)). UAE date-palm trials ([Al-Muaini et al., 2019](#research--legal-citations)) and FAO-56 crop guidelines ([Allen et al., 1998](#research--legal-citations)) show that high salinity (`15 dS/m`) slows root water uptake, so an adult palm only needs **~118–137 L/day** *including* a **`+49%` extra salt-flushing rinse** (`~79–90 L` tree uptake + `~39–45 L` extra flush). Pouring `275 L/day` wastes half the well and dumps extra tons of salt onto the soil.
 - **Legal Protection (Abu Dhabi Law No. 5 of 2016):** Under *Abu Dhabi Law No. (5) of 2016 Concerning the Regulation of Groundwater*, groundwater is public government property regulated by EAD through metered well permits and maximum extraction quotas. Cutting daily waste keeps farms under their annual well allowance, protecting owners from warnings, permit violations, and legal fines.
 - **How We Solved It:** **SAQI 55** combines daily **Open-Meteo** evaporation data (`ET0`), a weekly **50 AED salt-pen** check, and calibrated pipe flow to speak one clear morning instruction (exact section-valve minutes) in the worker's own language (`EN, AR, UR, HI, BN`) at **0 AED** recurring cost.
-- **How This README Is Structured:** Concept flow diagram below → **Game & Mobile Prototype** → **Open Data, Full Simulation Variables & Citations** → **Farm Rollout & Production Plan** → **Netlify Deployment & File Structure** → **Math Background & Student Note** at the very end.
+- **How This README Is Structured:** Concept flow diagram below → **Game, Farmer App & Offline PWA** → **Open Data, Full Simulation Variables & Citations** → **Farm Rollout & Production Plan** → **Running Locally & Repository Files** → **Math Background & Student Note** at the very end.
 
 <br/>
 
@@ -51,10 +47,16 @@ One unified entry page ([`index.html`](./index.html), live at [**saqi-55.netlify
 
 - **Farmer App (`#app` / `/app`):** Top **⚙ Setup** popup for one-time calibration (starts at `? MIN` until configured) · left-to-right **Weekly Salt Pen → Daily Valve Timer** flow · separate compact Water (`L/palm`) & Salt (`dS/m`) boxes · 5-language voice (`EN, AR, UR, HI, BN`).
 - **Farm Simulation (`#sim` / `/sim`):** 3-step in-frame game progression (**Level 1 · Old Habit → Level 2 · SAQI 55 → Key Numbers**) with live **`☀️ / 🌙 DAY`** counter and **`Daily Water`** (`— L/day` until calibrated) on top + stacked **`Well Legal annual limit`** & **`Year`** bars at the bottom. Features a `5s` (2× speed) bucket test, **`? Why`** equation diagrams, 3 smooth day/night morning valve cycles (`● VALVE OPEN` → water → `● VALVE CLOSED`), periodic morning salt-pen checks (`13.6–16.4 dS/m`), and an in-frame **Key Numbers** comparison screen with **`↺ Replay`**.
+- **Installable Offline PWA (No `.apk` or iOS Build Needed):** Even without a native Android `.apk` or iOS App Store build, SAQI 55 is installable directly to any phone's home screen from Chrome or Safari via [`manifest.webmanifest`](./manifest.webmanifest) and continues working **without internet** on remote farms using its **Service Worker** ([`sw.js`](./sw.js)), which caches the app shell and the last Open-Meteo weather reading.
 
 <br/>
 
 <div align="center">
+
+<img src="./assets/screenshots/pwa-install-mobile.png" alt="Install SAQI 55 directly from mobile Chrome to the home screen as an offline-capable PWA" width="94%" />
+<p><sub><strong>Installable Offline PWA:</strong> Add SAQI 55 to the home screen directly from Chrome or Safari — works offline via Service Worker (<code>sw.js</code>) with zero APK warnings.</sub></p>
+
+<br/>
 
 <img src="./assets/screenshots/level1-old-habit.png" alt="Level 1: Fixed 275 L/day habit breaking the 6,000 m³ well legal annual limit during morning watering" width="94%" />
 <p><sub><strong>Level 1:</strong> Fixed 275 L/day breaks the 6,000 m³ well legal annual limit on Day 219 during morning watering and crusts basins with salt.</sub></p>
@@ -134,13 +136,13 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 <img src="./assets/readme/04-wave-divider.svg" alt="" width="100%" />
 </div>
 
-## Deployment & Files
+## Running Locally & Files
 
-**Live Production Link:** [**https://saqi-55.netlify.app**](https://saqi-55.netlify.app)
+**No deployment is needed** — SAQI 55 is already live and ready to try at [**https://saqi-55.netlify.app**](https://saqi-55.netlify.app).
 
-**Pure Static Netlify Deployment (No Backend / No Render Required):**
-- **Netlify Drag & Drop:** Drag this project folder (or `index.html`) straight onto [`app.netlify.com/drop`](https://app.netlify.com/drop). [`_redirects`](./_redirects) routes `/sim` and `/app` automatically.
-- **Netlify + GitHub:** Connect the repo with **Publish directory:** `.` and **Build command:** *(leave empty)* (configured in [`netlify.toml`](./netlify.toml)).
+If you want to run your own copy:
+- **Open Locally:** Download the repository and open [`index.html`](./index.html) directly in any browser (no server or build step needed).
+- **Optional Netlify Hosting:** Drag and drop the repository folder (or [`index.html`](./index.html)) onto [`app.netlify.com/drop`](https://app.netlify.com/drop). [`_redirects`](./_redirects) and [`netlify.toml`](./netlify.toml) handle routing automatically.
 
 ```text
 Saqi-55/

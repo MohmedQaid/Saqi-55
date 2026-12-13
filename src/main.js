@@ -88,63 +88,39 @@ window.addEventListener('keydown', (e) => {
 
 function mountHomeChooser(container) {
   container.innerHTML = `
-    <section class="home-chooser-page" aria-label="Choose SAQI 55 Experience">
-      <div class="home-hero-header">
-        <img src="./assets/icons/saqi-logo.png" alt="SAQI 55 · ساقي 55" class="home-hero-logo" />
-        <h1 class="home-hero-title">Smart Date-Palm Watering Made Simple</h1>
+    <section class="home-chooser-page" aria-label="Welcome to SAQI 55">
+      <div class="home-simple-card">
+        <img src="./assets/icons/saqi-symbol.png" alt="SAQI 55 Emblem" class="home-hero-logo" />
+        <h1 class="home-hero-title">
+          SAQI 55 <span class="home-title-ar">ساقي 55</span>
+        </h1>
         <p class="home-hero-sub">
-          Daily valve minutes for salty UAE groundwater wells, powered by a 50 AED salt pen, Open-Meteo weather, and 5-language voice.
+          Enter the interactive 2-level UAE date-palm simulation to compare fixed 275 L/day watering against SAQI 55.
         </p>
-        <div class="home-pill-row">
-          <span class="ed-badge mint">50 AED Salt Pen</span>
-          <span class="ed-badge">Open-Meteo ET₀</span>
-          <span class="ed-badge water">0 AED Voice Guide</span>
-        </div>
-      </div>
 
-      <div class="home-choice-grid">
-        <div class="home-choice-card sim-card" id="card-launch-sim" role="button" tabindex="0" aria-label="Try Farm Simulation">
-          <div>
-            <span class="ed-badge mint">2-Level Interactive Demo</span>
-            <h2 class="home-card-title">Farm Simulation</h2>
-            <p class="home-card-desc">
-              Compare traditional 275 L/day watering vs. SAQI 55 across 365 days of Al Dhafra well &amp; weather data.
-            </p>
-          </div>
-          <span class="btn-primary home-card-cta">Try Simulation →</span>
-        </div>
+        <button type="button" class="btn-primary home-enter-btn" id="btn-enter-sim">
+          Enter Simulation →
+        </button>
 
-        <div class="home-choice-card app-card" id="card-launch-app" role="button" tabindex="0" aria-label="Try Farmer App">
-          <div>
-            <span class="ed-badge amber">Live Mobile Field Tool</span>
-            <h2 class="home-card-title">Farmer App</h2>
-            <p class="home-card-desc">
-              Set farm GPS &amp; 10L bucket speed, scan a salt pen reading, and play spoken daily valve minutes.
-            </p>
-          </div>
-          <span class="btn-secondary home-card-cta">Try Farmer App →</span>
-        </div>
+        <a
+          class="home-github-link"
+          href="https://github.com/MohmedQaid/Saqi-55"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.06.79 2.14v3.18c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>View GitHub Repository for Details ↗</span>
+        </a>
       </div>
     </section>
   `;
 
-  const bindCard = (el, targetMode) => {
-    if (!el) return;
-    el.addEventListener('click', () => {
-      sfx.playTap();
-      navigateTo(targetMode);
-    });
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        sfx.playTap();
-        navigateTo(targetMode);
-      }
-    });
-  };
-
-  bindCard(container.querySelector('#card-launch-sim'), 'sim');
-  bindCard(container.querySelector('#card-launch-app'), 'app');
+  container.querySelector('#btn-enter-sim')?.addEventListener('click', () => {
+    sfx.playTap();
+    navigateTo('sim');
+  });
 
   return () => {};
 }

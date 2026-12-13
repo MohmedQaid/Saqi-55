@@ -312,151 +312,107 @@ select {
 }
 
 .home-chooser-page {
-  max-width: 780px;
+  max-width: 540px;
   margin: 0 auto;
-  padding: 32px 18px 48px;
+  padding: 28px 18px 40px;
   min-height: calc(100dvh - 60px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
 }
 
-.home-hero-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-}
-
-.home-hero-logo {
-  width: 78px;
-  height: auto;
-  object-fit: contain;
-  margin-bottom: 2px;
-}
-
-.home-hero-title {
-  margin: 0;
-  font-size: 1.65rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.home-hero-sub {
-  margin: 0;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  max-width: 490px;
-}
-
-.home-pill-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.home-choice-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
+.home-simple-card {
   width: 100%;
-}
-
-.home-choice-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  text-align: left;
-  gap: 16px;
-  padding: 22px;
   background: var(--surface-card);
   border: var(--border-ink);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-tactile);
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  padding: 36px 28px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
 }
 
-.home-choice-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 #14281D;
+.home-hero-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
 }
 
-.home-choice-card:active {
-  transform: translateY(1px);
-  box-shadow: 0 2px 0 #14281D;
-}
-
-.home-choice-card.sim-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F4FAF6 100%);
-}
-
-.home-choice-card.app-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FBF7EE 100%);
-}
-
-.home-card-title {
-  margin: 8px 0 4px;
-  font-size: 1.22rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-
-.home-card-desc {
+.home-hero-title {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.home-title-ar {
+  color: var(--emerald);
+  font-family: var(--font-ar);
+  font-size: 1.6rem;
+  margin-left: 6px;
+}
+
+.home-hero-sub {
+  margin: 0;
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--ink-secondary);
-  line-height: 1.45;
+  max-width: 390px;
+  line-height: 1.5;
 }
 
-.home-card-cta {
+.home-enter-btn {
+  margin-top: 8px;
   width: 100%;
-  min-height: 44px;
-  font-size: 0.9rem;
+  max-width: 280px;
+  min-height: 52px;
+  font-size: 1.04rem;
+}
+
+.home-github-link {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.home-github-link:hover {
+  color: var(--emerald);
+  background: var(--surface-mint);
 }
 
 @media (max-width: 620px) {
   .home-chooser-page {
-    padding: 14px 14px 24px;
-    justify-content: flex-start;
-    gap: 14px;
+    padding: 20px 14px 32px;
+  }
+  .home-simple-card {
+    padding: 28px 20px 24px;
+    gap: 12px;
   }
   .home-hero-logo {
     width: 56px;
+    height: 56px;
   }
   .home-hero-title {
-    font-size: 1.24rem;
+    font-size: 1.55rem;
+  }
+  .home-title-ar {
+    font-size: 1.32rem;
   }
   .home-hero-sub {
-    font-size: 0.83rem;
-  }
-  .home-choice-grid {
-    grid-template-columns: 1fr;
-    gap: 11px;
-  }
-  .home-choice-card {
-    padding: 14px 16px;
-    gap: 10px;
-  }
-  .home-card-title {
-    margin: 5px 0 2px;
-    font-size: 1.08rem;
-  }
-  .home-card-desc {
-    font-size: 0.81rem;
-  }
-  .home-card-cta {
-    min-height: 40px;
-    font-size: 0.86rem;
+    font-size: 0.88rem;
   }
 }
 

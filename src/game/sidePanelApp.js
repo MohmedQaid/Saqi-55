@@ -257,19 +257,9 @@ export function renderSidePanelApp(
       bodyHtml = `
         <div style="text-align:center;">
           <div style="font-size:0.6rem; font-weight:800; text-transform:uppercase; color:var(--ink-muted);">
-            ${step === 'running_year' ? `Wk ${currentDayRecord?.week || 1} Timer` : 'Valve Timer'}
+            ${step === 'running_year' ? `Wk ${currentDayRecord?.week || 1} Valve Timer` : 'Section Valve Timer'}
           </div>
           <div class="mw-minutes-num num-tabular">${dailyCalc.valveMinutes} MIN</div>
-          <div class="mw-split-boxes">
-            <div class="mw-mini-box">
-              <span class="mw-mini-lbl">Water</span>
-              <span class="mw-mini-val num-tabular">${dailyCalc.targetLitersPerPalm} L/palm</span>
-            </div>
-            <div class="mw-mini-box">
-              <span class="mw-mini-lbl">Salt</span>
-              <span class="mw-mini-val num-tabular">${activeEcw.toFixed(1)} dS/m</span>
-            </div>
-          </div>
         </div>
 
         <div class="mw-lang-voice-bar">

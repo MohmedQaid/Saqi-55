@@ -44,7 +44,7 @@
   <text x="60" y="357" class="mono" font-size="14.2" font-weight="800" fill="#0B6B43">V = round(ET₀ × Kc × A × Ks × M_leach)</text>
   <line x1="428" y1="304" x2="428" y2="366" stroke="#14281D" stroke-opacity="0.18" stroke-width="1.5"/>
   <text x="446" y="322" class="sans" font-size="12.2" font-weight="700" fill="#14281D">ET₀ <tspan font-weight="500" fill="#4A5D52">= Daily FAO-56 evaporation from Open-Meteo (mm/day)</tspan></text>
-  <text x="446" y="343" class="sans" font-size="12.2" font-weight="700" fill="#14281D">Kc · A <tspan font-weight="500" fill="#4A5D52">= Crop factor (0.90) × canopy area (22.5 m² adult / 6 m² young)</tspan></text>
+  <text x="446" y="343" class="sans" font-size="12.2" font-weight="700" fill="#14281D">Kc · A <tspan font-weight="500" fill="#4A5D52">= Crop factor (0.90) × adult palm canopy area (22.5 m²)</tspan></text>
   <text x="446" y="364" class="sans" font-size="12.2" font-weight="700" fill="#14281D">V <tspan font-weight="500" fill="#4A5D52">= Final daily water target per palm (L/day, with salt flush)</tspan></text>
 
   <polygon points="480,394 472,383 488,383" fill="#0B6B43"/>
@@ -58,5 +58,5 @@
   <line x1="428" y1="414" x2="428" y2="490" stroke="#14281D" stroke-opacity="0.18" stroke-width="1.5"/>
   <text x="446" y="432" class="sans" font-size="12.2" font-weight="700" fill="#14281D">Minutes <tspan font-weight="500" fill="#354C3F">= Section valve open time (spoken in 5 languages)</tspan></text>
   <text x="446" y="454" class="sans" font-size="12.2" font-weight="700" fill="#14281D">Salt_g <tspan font-weight="500" fill="#354C3F">= Dissolved salt applied per palm/day (0.64 g/L per dS/m)</tspan></text>
-  <text x="446" y="476" class="sans" font-size="12.2" font-weight="700" fill="#14281D">Guard <tspan font-weight="500" fill="#354C3F">= Above 15 dS/m (5 dS/m young): sweet-water mix or Survival Mode</tspan></text>
+  <text x="446" y="476" class="sans" font-size="12.2" font-weight="700" fill="#14281D">Guard <tspan font-weight="500" fill="#354C3F">= Above 15 dS/m: computes sweet-water mix or triggers Survival Mode</tspan></text>
 </svg>

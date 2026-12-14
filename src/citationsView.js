@@ -123,7 +123,7 @@ export function renderCitationsModalContent(container, { onClose } = {}) {
                 <strong>10L Bucket Fill Speed (<code>40 s</code> = <code>15.0 L/min</code>):</strong> Fixed at <code>15 L/min</code> in the simulation demo. Real pump pressure and nozzle sizes vary from farm to farm, which is why the Farmer App times the farm’s own bubbler during One-Time Setup.
               </li>
               <li>
-                <strong>Section Size &amp; Canopy (<code>100</code> adult palms, <code>22.5 m²</code>):</strong> Models one typical hand-valve zone of mature fruiting palms (<code>6.0 m²</code> is available in Setup for young offshoots).
+                <strong>Section Size &amp; Canopy (<code>100</code> adult palms, <code>22.5 m²</code>):</strong> Models one typical hand-valve zone of mature fruiting date palms (SAQI 55 targets adult palms only).
               </li>
               <li>
                 <strong>52-Week Well Salinity (<code>13.6 – 16.4 dS/m</code>):</strong> Models seasonal aquifer drawdown averaging <code>15.0 dS/m</code> without an on-site sweet-water dilution tank (<code>0.64 g/L</code> dissolved salt per <code>dS/m</code>).

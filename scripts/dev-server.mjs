@@ -16,12 +16,19 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
-  '.ico': 'image/x-icon'
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.mp4': 'video/mp4',
+  '.pdf': 'application/pdf'
 };
 
 const server = http.createServer((req, res) => {
   const rawUrl = (req.url || '/').split('?')[0];
-  let safePath = path.normalize(decodeURIComponent(rawUrl)).replace(/^(\.\.[/\\])+/, '');
+  const safePath = path.normalize(decodeURIComponent(rawUrl)).replace(/^(\.\.[/\\])+/, '');
   let fullPath = path.join(ROOT, safePath);
 
   if (!fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
@@ -39,10 +46,34 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  const stat = fs.statSync(fullPath);
   const ext = path.extname(fullPath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const rangeHeader = req.headers.range;
+
+  if (rangeHeader) {
+    const match = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
+    if (match) {
+      const start = match[1] ? parseInt(match[1], 10) : 0;
+      const end = match[2] ? parseInt(match[2], 10) : stat.size - 1;
+      if (start >= 0 && start < stat.size && end >= start && end < stat.size) {
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': end - start + 1,
+          'Content-Type': contentType,
+          'Cache-Control': 'no-cache'
+        });
+        fs.createReadStream(fullPath, { start, end }).pipe(res);
+        return;
+      }
+    }
+  }
+
   res.writeHead(200, {
     'Content-Type': contentType,
+    'Content-Length': stat.size,
+    'Accept-Ranges': 'bytes',
     'Cache-Control': 'no-cache'
   });
   fs.createReadStream(fullPath).pipe(res);

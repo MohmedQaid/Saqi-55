@@ -105,7 +105,7 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 | **Coordinates (`lat, lon`)** | `23.65°N, 53.70°E` | Al Dhafra region, Emirate of Abu Dhabi |
 | **Daily Evaporation (`ET0`)** | `2.06 – 12.17 mm/day` | 365 daily records (`6.58 mm/day` 2025 ERA5 mean; `7.50 mm/day` offline curve) |
 | **Palms per Valve (`N_palms`)** | `100` palms | Single hand-valve irrigation section |
-| **Canopy Shaded Area (`A`)** | `22.5 m²` | Adult date palm (`6.0 m²` when set to young offshoot in `/app`) |
+| **Canopy Shaded Area (`A`)** | `22.5 m²` | Adult fruiting date palm canopy area |
 | **Crop Coefficient (`Kc`)** | `0.90` | FAO-56 adult date palm coefficient |
 | **10L Bucket Fill Time (`t_sec`)** | `40 s` | Timed at one palm water bubbler |
 | **Bubbler Flow Rate (`Q_Lpm`)** | `15.0 L/min` | Derived from `(10 / 40) × 60` per palm bubbler |
@@ -114,7 +114,7 @@ Every parameter driving the end-of-game numbers in [`src/science/irrigationModel
 | **Osmotic Factor (`Ks`)** | `0.554 – 0.654` (`0.604` at `15 dS/m`) | `1.0` for `ECw ≤ 4.0`; `max(0.38, 1 − 0.036 × (ECw − 4))` above `4.0` |
 | **Salt-Flush Multiplier (`M_leach`)**| `1.463 – 1.500` (`1.495` at `15 dS/m`) | `min(1.50, 1.15 + 0.023 × ECw)`, adding **`+46%–50%` extra salt-flushing rinse** (`+39 L/day` mean on live ERA5; `+44 L/day` offline) |
 | **Sweet-Water Tank (`hasSweetWater`)**| `false` | Remote desert well (activates Safe Survival Mode; `EC_sweet = 0.5 dS/m` if `true`) |
-| **Salinity Safety Limits (`EC_limit`)**| `15.0` / `5.0 dS/m` | Upper unmixed threshold for adult palms (`15.0`) and young offshoots (`5.0`) |
+| **Salinity Safety Limit (`EC_limit`)**| `15.0 dS/m` | Upper unmixed threshold for adult date palms |
 | **Traditional Habit (Level 1)** | `275 L/palm/day` | Fixed `18 min/day` valve open time (`10,037.5 m³/year` for 100 palms) |
 | **Annual Well Quota (`Quota`)** | `6,000 m³/year` | Reference legal annual well allowance per 100 palms (`60 m³/palm/year`) |
 | **Initial Soil Salinity (`ECe`)** | `9.5 dS/m` | Starting sandy root-zone `ECe` (`~11.6 dS/m` steady with SAQI 55 vs `>17 dS/m` crusted) |
@@ -157,17 +157,19 @@ Saqi-55/
 ├── sw.js                       # Offline Service Worker
 ├── netlify.toml / _redirects   # Zero-build static Netlify routing
 ├── assets/
+│   ├── audio/                  # Offline 5-language studio voice packs (EN, AR, UR, HI, BN)
 │   ├── icons/                  # SAQI 55 brand marks & PWA icon
 │   ├── readme/                 # Custom animated SVG cards & dividers
-│   └── screenshots/            # Padded in-game screenshots
+│   ├── screenshots/            # Padded in-game & PWA screenshots
+│   └── videos/                 # 1-minute vertical EN & AR overview videos
 ├── data/al-dhafra-2025-et0.json# Offline 365-day Al Dhafra ET0 fallback
 ├── styles/                     # theme.css, app.css, game.css
 ├── src/
-│   ├── main.js                 # Welcome chooser, mode switch & citations modal
+│   ├── main.js                 # Video landing page, PWA install guide & mode router
 │   ├── citationsView.js        # Open data, research DOIs, assumptions & limits
 │   ├── science/                # irrigationModel.js, weatherService.js, penOcr.js
-│   ├── audio/                  # soundEffects.js, voiceGuide.js
-│   ├── app/                    # Farmer PWA (Setup modal, Salt Pen, Valve Timer)
+│   ├── audio/                  # soundEffects.js, elevenVoiceSprites.js, voiceGuide.js
+│   ├── app/                    # Farmer PWA (Testing/Farmer mode, Setup, Salt Pen, Timer)
 │   └── game/                   # 2D Canvas art, particles, widget & results
 ├── scripts/                    # Local preview server & index.html build sync
 └── tests/                      # Local Node unit tests (irrigationModel.test.mjs)
@@ -187,8 +189,8 @@ npm test       # Run unit tests
 
 - **Where It Comes From:** Combines standard **FAO-56** weather evapotranspiration ([Allen et al., 1998](#research--legal-citations)) with empirical saline date-palm uptake and sandy-soil salt-flushing trials from the UAE ([Al-Muaini et al., 2019](#research--legal-citations)).
 - **Fixed Constants vs. Farm Inputs:**
-  - *Literature Constants:* `Kc = 0.90`, canopy `A = 22.5` or `6.0 m²`, `Ks` curve (`4.0 dS/m` threshold, `0.036` slope, `0.38` floor), `M_leach` bounds (`1.15 + 0.023·ECw`, capped at `1.50`), `0.64 g/L` salt factor, and `15` / `5 dS/m` safety limits.
-  - *Gathered On-Site:* 10L bucket seconds `t_sec`, palm stage, palms per valve `N_palms`, sweet-tank availability, and GPS (set once); handheld EC pen salinity `ECw` (checked weekly).
+  - *Literature Constants:* `Kc = 0.90`, adult canopy `A = 22.5 m²`, `Ks` curve (`4.0 dS/m` threshold, `0.036` slope, `0.38` floor), `M_leach` bounds (`1.15 + 0.023·ECw`, capped at `1.50`), `0.64 g/L` salt factor, and `15.0 dS/m` adult salinity limit.
+  - *Gathered On-Site:* 10L bucket seconds `t_sec`, adult palms per valve `N_palms`, sweet-tank availability, and GPS (set once); handheld EC pen salinity `ECw` (checked weekly).
   - *Fetched Daily:* Local `ET0 (mm/day)` pulled automatically from Open-Meteo.
 - **What Each Step Means:**
   1. **Pipe Flow (`Q_Lpm`):** Converts the 10-liter bucket timer into liters per minute per bubbler.

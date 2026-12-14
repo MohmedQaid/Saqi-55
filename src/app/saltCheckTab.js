@@ -1,5 +1,5 @@
 import { normalizeSalinityReading } from '../science/irrigationModel.js';
-import { analyzeSaltPenImage, createSamplePenPhotoCanvas } from '../science/penOcr.js';
+import { analyzeSaltPenImage } from '../science/penOcr.js';
 import { sfx } from '../audio/soundEffects.js';
 
 export function renderSaltCheckTab(root, { state, updateState }) {
@@ -9,47 +9,32 @@ export function renderSaltCheckTab(root, { state, updateState }) {
 
   function renderInner() {
     const norm = normalizeSalinityReading(pendingRaw, pendingUnit);
+    const isTester = state.userRole === 'tester';
 
     root.innerHTML = `
-      <section class="ed-card" style="padding:16px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px;">
-          <h2 style="margin:0; font-size:1.05rem; font-weight:800;">Weekly Salt Pen</h2>
-          <span class="ed-badge water num-tabular">${norm.ecwDsm.toFixed(1)} dS/m</span>
-        </div>
-        <p class="field-hint">Dip pen in fresh bubbler water in the shade.</p>
-
-        <div class="field-group">
-          <div style="display:flex; gap:7px; align-items:center;">
-            <label class="btn-secondary" style="flex:1; min-height:38px; padding:6px 12px; font-size:0.82rem; cursor:pointer;">
-              📷 Scan Pen
-              <input id="pen-camera-input" type="file" accept="image/*" capture="environment" style="display:none;" />
-            </label>
-            <button type="button" class="preset-chip" id="demo-shaded-photo-btn">
-              Sample
-            </button>
+      <section class="sheet-modal-card">
+        <div class="setup-card-header">
+          <div>
+            <h2 class="sheet-modal-title">Set Salinity</h2>
+            <p class="field-hint">Valid for 7 days</p>
           </div>
-
-          ${
-            ocrStatus
-              ? `
-            <div class="ocr-preview-frame" style="margin-top:4px;">
-              <img src="${ocrStatus.previewDataUrl}" alt="Scanned EC pen" />
-            </div>
-            ${
-              ocrStatus.hasSunGlare
-                ? `<div class="safety-banner survival" style="padding:8px 10px; font-size:0.78rem;">
-                    <strong>☀️ Glare:</strong> Shade the pen or set slider below.
-                  </div>`
-                : ocrStatus.detectedText
-                ? `<div class="ed-badge mint" style="align-self:flex-start;">
-                    ✓ ${ocrStatus.detectedText}
-                  </div>`
-                : ''
-            }
-          `
-              : ''
-          }
+          <button type="button" class="sheet-close-btn" id="close-salinity-btn" aria-label="Close">✕</button>
         </div>
+
+        ${
+          isTester
+            ? `
+          <div class="field-group">
+            <div class="field-label"><span>Sample Presets</span></div>
+            <div class="preset-chips">
+              <button type="button" class="preset-chip ${Math.abs(norm.ecwDsm - 6.5) < 0.3 ? 'active' : ''}" data-sample-ec="6.5">6.5 dS/m</button>
+              <button type="button" class="preset-chip ${Math.abs(norm.ecwDsm - 14.5) < 0.3 ? 'active' : ''}" data-sample-ec="14.5">14.5 dS/m</button>
+              <button type="button" class="preset-chip ${Math.abs(norm.ecwDsm - 18.5) < 0.3 ? 'active' : ''}" data-sample-ec="18.5">18.5 dS/m</button>
+            </div>
+          </div>
+        `
+            : ''
+        }
 
         <div class="field-group">
           <div class="input-row">
@@ -61,9 +46,9 @@ export function renderSaltCheckTab(root, { state, updateState }) {
               max="50000"
               class="ed-input num-tabular"
               value="${pendingRaw}"
-              aria-label="Pen number"
+              aria-label="Salinity reading"
             />
-            <select id="raw-pen-unit" class="ed-input" style="max-width:118px;">
+            <select id="raw-pen-unit" class="ed-input" style="max-width:112px;">
               <option value="mS/cm" ${pendingUnit === 'mS/cm' ? 'selected' : ''}>dS/m</option>
               <option value="uS/cm" ${pendingUnit === 'uS/cm' ? 'selected' : ''}>µS/cm</option>
               <option value="ppm" ${pendingUnit === 'ppm' ? 'selected' : ''}>ppm</option>
@@ -87,13 +72,49 @@ export function renderSaltCheckTab(root, { state, updateState }) {
             value="${norm.ecwDsm}"
             class="ec-slider"
           />
+
+          <label class="btn-secondary" style="min-height:38px; padding:6px 12px; font-size:0.8rem; cursor:pointer;">
+            📷 Scan Pen Photo
+            <input id="pen-camera-input" type="file" accept="image/*" capture="environment" style="display:none;" />
+          </label>
+
+          ${
+            ocrStatus
+              ? `
+            <div class="ocr-preview-frame">
+              <img src="${ocrStatus.previewDataUrl}" alt="Scanned EC pen" />
+            </div>
+            ${
+              ocrStatus.hasSunGlare
+                ? `<div class="timer-safety-note survival">Shade the pen screen or adjust slider above.</div>`
+                : ocrStatus.detectedText
+                ? `<div class="ed-badge mint" style="align-self:flex-start;">✓ ${ocrStatus.detectedText}</div>`
+                : ''
+            }
+          `
+              : ''
+          }
         </div>
 
-        <button type="button" class="btn-primary" id="confirm-salt-btn" style="width:100%; min-height:42px; margin-top:6px;">
-          ✓ Confirm ${norm.ecwDsm.toFixed(1)} dS/m →
+        <button type="button" class="btn-primary" id="confirm-salt-btn" style="width:100%; min-height:44px; margin-top:8px;">
+          Save ${norm.ecwDsm.toFixed(1)} dS/m
         </button>
       </section>
     `;
+
+    root.querySelector('#close-salinity-btn')?.addEventListener('click', () => {
+      sfx.playTap();
+      updateState({ activeModal: null });
+    });
+
+    root.querySelectorAll('[data-sample-ec]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        sfx.playTap();
+        pendingUnit = 'mS/cm';
+        pendingRaw = Number(chip.dataset.sampleEc);
+        renderInner();
+      });
+    });
 
     root.querySelector('#pen-camera-input')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
@@ -117,19 +138,6 @@ export function renderSaltCheckTab(root, { state, updateState }) {
         renderInner();
       };
       img.src = objUrl;
-    });
-
-    root.querySelector('#demo-shaded-photo-btn')?.addEventListener('click', async () => {
-      sfx.playTap();
-      const sampleCanvas = createSamplePenPhotoCanvas('15.0', false);
-      const res = await analyzeSaltPenImage(sampleCanvas);
-      ocrStatus = res;
-      if (res.detectedValue !== null) {
-        pendingRaw = res.detectedValue;
-        pendingUnit = 'mS/cm';
-        sfx.playMeterBeep();
-      }
-      renderInner();
     });
 
     const rawInput = root.querySelector('#raw-pen-input');
@@ -167,7 +175,7 @@ export function renderSaltCheckTab(root, { state, updateState }) {
         rawPenValue: Number(pendingRaw) || confirmed.ecwDsm,
         rawPenUnit: pendingUnit,
         lastSaltConfirmedAt: new Date().toISOString(),
-        activeTab: 'daily'
+        activeModal: null
       });
     });
   }

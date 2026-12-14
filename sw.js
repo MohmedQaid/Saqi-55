@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saqi55-pwa-v35';
+const CACHE_NAME = 'saqi55-pwa-v43';
 
 const APP_SHELL = [
   '/',
@@ -9,6 +9,11 @@ const APP_SHELL = [
   '/assets/icons/saqi-symbol-light.png',
   '/assets/icons/favicon.png',
   '/assets/icons/pwa-icon-512.png',
+  '/assets/audio/voice-en.mp3',
+  '/assets/audio/voice-ar.mp3',
+  '/assets/audio/voice-ur.mp3',
+  '/assets/audio/voice-hi.mp3',
+  '/assets/audio/voice-bn.mp3',
   '/data/al-dhafra-2025-et0.json',
   '/styles/theme.css',
   '/styles/app.css',
@@ -18,6 +23,7 @@ const APP_SHELL = [
   '/src/science/weatherService.js',
   '/src/science/penOcr.js',
   '/src/audio/soundEffects.js',
+  '/src/audio/elevenVoiceSprites.js',
   '/src/audio/voiceGuide.js',
   '/src/app/farmerAppView.js',
   '/src/app/setupTab.js',
@@ -57,6 +63,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (request.headers.has('range') || url.pathname.endsWith('.mp4')) return;
 
   if (url.hostname.includes('open-meteo.com')) {
     event.respondWith(

@@ -10,11 +10,19 @@ export const GEAR_ICON_SVG = `
 `;
 
 const UAE_PRESETS = [
-  { name: 'Al Dhafra', lat: 23.65, lon: 53.70 },
-  { name: 'Ghayathi', lat: 23.86, lon: 52.81 },
-  { name: 'Al Ain', lat: 24.21, lon: 55.74 },
-  { name: 'RAK', lat: 25.79, lon: 55.94 }
+  { id: 'dhafra', name: 'Al Dhafra', lat: 23.65, lon: 53.70 },
+  { id: 'ghayathi', name: 'Ghayathi', lat: 23.86, lon: 52.81 },
+  { id: 'alain', name: 'Al Ain', lat: 24.21, lon: 55.74 },
+  { id: 'rak', name: 'Ras Al Khaimah', lat: 25.79, lon: 55.94 }
 ];
+
+function findMatchingPreset(lat, lon) {
+  return (
+    UAE_PRESETS.find(
+      (p) => Math.abs(Number(lat) - p.lat) < 0.05 && Math.abs(Number(lon) - p.lon) < 0.05
+    ) || null
+  );
+}
 
 export function renderSetupTab(root, { state, updateState, refreshWeather }) {
   let timerInterval = null;
@@ -22,124 +30,145 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
   let running = false;
 
   let draft = {
+    userRole: state.userRole || 'farmer',
     latitude: state.latitude,
     longitude: state.longitude,
     locationName: state.locationName,
-    bucketSeconds: state.bucketSeconds,
-    palmStage: state.palmStage,
+    bucketSeconds: state.bucketSeconds || 40,
     hasSweetWater: state.hasSweetWater,
     workerLang: state.workerLang
   };
 
   function renderModalInner() {
     const flowLpm = calculateBubblerFlowLpm(draft.bucketSeconds);
+    const isTester = draft.userRole === 'tester';
+    const matchedPreset = findMatchingPreset(draft.latitude, draft.longitude);
 
     root.innerHTML = `
-      <section class="ed-card" style="padding:16px; box-shadow:0 8px 28px rgba(20,40,29,0.24);">
+      <section class="sheet-modal-card">
         <div class="setup-card-header">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <h2 style="margin:0; font-size:1.02rem; font-weight:800;">One-Time Farm Setup</h2>
-            <span class="ed-badge mint">Once</span>
-          </div>
-          <button type="button" class="preset-chip" id="close-setup-top-btn" aria-label="Close Setup">✕</button>
+          <h2 class="sheet-modal-title">Settings</h2>
+          <button type="button" class="sheet-close-btn" id="close-setup-top-btn" aria-label="Close Settings">✕</button>
         </div>
 
         <div class="field-group">
-          <div class="field-label">
-            <span>Location · <span style="color:var(--emerald);">${draft.locationName}</span></span>
-            <button type="button" class="preset-chip" id="gps-locate-btn">📍 Phone GPS</button>
-          </div>
-          <div id="gps-status-msg" class="field-hint" style="display:none;"></div>
-          <div class="preset-chips">
-            ${UAE_PRESETS.map(
-              (p) => `
-              <button type="button" class="preset-chip ${
-                Math.abs(draft.latitude - p.lat) < 0.05 && Math.abs(draft.longitude - p.lon) < 0.05
-                  ? 'active'
-                  : ''
-              }" data-lat="${p.lat}" data-lon="${p.lon}" data-name="${p.name}">
-                ${p.name}
-              </button>
-            `
-            ).join('')}
+          <div class="field-inline-row">
+            <label class="field-inline-title" for="worker-lang-select">Voice Language</label>
+            <select id="worker-lang-select" class="ed-input compact-select" aria-label="Voice Language">
+              ${WORKER_LANGUAGES.map(
+                (l) => `
+                <option value="${l.code}" ${draft.workerLang === l.code ? 'selected' : ''}>
+                  ${l.nativeLabel} (${l.code.toUpperCase()})
+                </option>
+              `
+              ).join('')}
+            </select>
           </div>
         </div>
 
         <div class="field-group">
-          <div class="field-label">
-            <span>10L Bucket Speed</span>
-            <span class="ed-badge water num-tabular" id="flow-badge">${Math.round(flowLpm)} L/min</span>
+          <div class="field-inline-row">
+            <label class="field-inline-title" for="location-preset-select">Location</label>
+            <div class="location-select-group">
+              <select id="location-preset-select" class="ed-input compact-select" aria-label="Farm Location">
+                ${
+                  !matchedPreset
+                    ? `<option value="custom" selected>${draft.locationName}</option>`
+                    : ''
+                }
+                ${UAE_PRESETS.map(
+                  (p) => `
+                  <option value="${p.id}" ${matchedPreset?.id === p.id ? 'selected' : ''}>
+                    ${p.name}
+                  </option>
+                `
+                ).join('')}
+              </select>
+              <button type="button" class="gps-mini-btn" id="gps-locate-btn" title="Use Current GPS" aria-label="Use Current GPS">📍</button>
+            </div>
           </div>
-          <div class="stopwatch-box">
-            <div class="stopwatch-readout num-tabular" id="stopwatch-display">${Number(draft.bucketSeconds).toFixed(1)}s</div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <input
-                id="manual-seconds-input"
-                type="number"
-                min="5"
-                max="240"
-                step="1"
-                class="ed-input num-tabular"
-                value="${Math.round(draft.bucketSeconds)}"
-                aria-label="Bucket seconds"
-                style="width:74px; text-align:center; padding:4px 6px;"
-              />
-              <button type="button" class="btn-primary" id="stopwatch-btn" style="min-height:38px; padding:6px 13px; font-size:0.8rem;">
-                Timer
+          <div id="gps-status-msg" class="field-tiny-note" style="display:none;"></div>
+        </div>
+
+        <div class="field-group bucket-field-group">
+          <div class="field-label">
+            <span>10L Bucket Fill Time</span>
+            <span class="ed-badge water num-tabular" id="flow-badge">= ${Math.round(flowLpm)} L/min</span>
+          </div>
+
+          <div class="bucket-time-card">
+            <div class="bucket-entry-row">
+              <div class="bucket-seconds-box">
+                <input
+                  id="manual-seconds-input"
+                  type="number"
+                  min="5"
+                  max="240"
+                  step="1"
+                  class="ed-input bucket-sec-input num-tabular"
+                  value="${Math.round(draft.bucketSeconds)}"
+                  aria-label="Seconds to fill 10-liter bucket"
+                />
+                <span class="bucket-sec-unit">seconds for 10L</span>
+              </div>
+              <button type="button" class="btn-secondary bucket-stopwatch-inline" id="stopwatch-btn">
+                ⏱ Stopwatch
               </button>
             </div>
+            <p class="bucket-tester-note">If you are testing, keep it as 40s.</p>
           </div>
         </div>
 
-        <div class="field-two-col">
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <div class="field-label"><span>Palm Stage</span></div>
-            <div class="seg-toggle">
-              <button type="button" class="seg-option ${draft.palmStage === 'adult' ? 'active' : ''}" data-stage="adult">
-                Adult
-              </button>
-              <button type="button" class="seg-option ${draft.palmStage === 'offshoot' ? 'active' : ''}" data-stage="offshoot">
-                Offshoot
-              </button>
-            </div>
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <div class="field-label"><span>Sweet Tank</span></div>
-            <div class="seg-toggle">
-              <button type="button" class="seg-option ${!draft.hasSweetWater ? 'active' : ''}" data-sweet="false">
-                No
-              </button>
-              <button type="button" class="seg-option ${draft.hasSweetWater ? 'active' : ''}" data-sweet="true">
+        <div class="field-group">
+          <div class="field-inline-row">
+            <span class="field-inline-title">Sweet Tank Available</span>
+            <div class="compact-yesno" role="group" aria-label="Sweet Tank Available">
+              <button type="button" class="yesno-btn ${draft.hasSweetWater ? 'active' : ''}" data-sweet="true">
                 Yes
               </button>
+              <button type="button" class="yesno-btn ${!draft.hasSweetWater ? 'active' : ''}" data-sweet="false">
+                No
+              </button>
             </div>
           </div>
         </div>
 
         <div class="field-group">
-          <div class="field-label"><span>Default Voice</span></div>
-          <div class="lang-pills" style="margin-bottom:0;">
-            ${WORKER_LANGUAGES.map(
-              (l) => `
-              <button
-                type="button"
-                class="lang-pill ${draft.workerLang === l.code ? 'active' : ''}"
-                data-lang="${l.code}"
-                title="${l.label}"
-              >
-                ${l.code.toUpperCase()}
+          <div class="field-inline-row">
+            <span class="field-inline-title">App Mode</span>
+            <div class="compact-yesno" role="group" aria-label="App Mode">
+              <button type="button" class="yesno-btn ${isTester ? 'active' : ''}" data-role="tester">
+                Testing
               </button>
-            `
-            ).join('')}
+              <button type="button" class="yesno-btn ${!isTester ? 'active' : ''}" data-role="farmer">
+                Real Farm
+              </button>
+            </div>
           </div>
         </div>
 
-        <button type="button" class="btn-primary" id="save-setup-btn" style="width:100%; min-height:42px; margin-top:10px;">
-          Save Setup
+        <button type="button" class="btn-primary" id="save-setup-btn" style="width:100%; min-height:42px; margin-top:8px;">
+          Save Settings
         </button>
       </section>
     `;
+
+    const langSelect = root.querySelector('#worker-lang-select');
+    langSelect?.addEventListener('change', () => {
+      sfx.playTap();
+      draft.workerLang = langSelect.value;
+    });
+
+    const locSelect = root.querySelector('#location-preset-select');
+    locSelect?.addEventListener('change', () => {
+      sfx.playTap();
+      const preset = UAE_PRESETS.find((p) => p.id === locSelect.value);
+      if (preset) {
+        draft.latitude = preset.lat;
+        draft.longitude = preset.lon;
+        draft.locationName = preset.name;
+      }
+    });
 
     const gpsBtn = root.querySelector('#gps-locate-btn');
     const gpsMsg = root.querySelector('#gps-status-msg');
@@ -151,7 +180,7 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
         return;
       }
       gpsBtn.disabled = true;
-      gpsBtn.textContent = 'Locating…';
+      gpsBtn.textContent = '…';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const lat = Number(pos.coords.latitude.toFixed(4));
@@ -163,26 +192,15 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
         },
         () => {
           gpsBtn.disabled = false;
-          gpsBtn.textContent = '📍 Phone GPS';
+          gpsBtn.textContent = '📍';
           gpsMsg.style.display = 'block';
-          gpsMsg.textContent = 'GPS skipped — using Al Dhafra.';
+          gpsMsg.textContent = 'GPS unavailable — using Al Dhafra.';
         },
         { enableHighAccuracy: false, timeout: 6000 }
       );
     });
 
-    root.querySelectorAll('[data-lat]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        sfx.playTap();
-        draft.latitude = Number(chip.dataset.lat);
-        draft.longitude = Number(chip.dataset.lon);
-        draft.locationName = chip.dataset.name;
-        renderModalInner();
-      });
-    });
-
     const swBtn = root.querySelector('#stopwatch-btn');
-    const swDisplay = root.querySelector('#stopwatch-display');
     const manualSecInput = root.querySelector('#manual-seconds-input');
     const flowBadge = root.querySelector('#flow-badge');
 
@@ -191,12 +209,13 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
       if (!running) {
         running = true;
         timerStartMs = performance.now();
-        swBtn.textContent = 'Stop';
+        swBtn.textContent = '⏹ 0.0s';
         swBtn.classList.add('btn-amber');
         sfx.startBucketFill();
         timerInterval = setInterval(() => {
           const elapsed = (performance.now() - timerStartMs) / 1000;
-          swDisplay.textContent = `${elapsed.toFixed(1)}s`;
+          if (manualSecInput) manualSecInput.value = elapsed.toFixed(1);
+          swBtn.textContent = `⏹ ${elapsed.toFixed(1)}s`;
           sfx.updateBucketFillProgress(Math.min(1, elapsed / 40));
         }, 80);
       } else {
@@ -210,20 +229,11 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
       }
     });
 
-    manualSecInput?.addEventListener('change', () => {
+    manualSecInput?.addEventListener('input', () => {
       const val = Math.min(240, Math.max(4, Number(manualSecInput.value) || 40));
       draft.bucketSeconds = val;
       const q = calculateBubblerFlowLpm(val);
-      swDisplay.textContent = `${val.toFixed(1)}s`;
-      flowBadge.textContent = `${Math.round(q)} L/min`;
-    });
-
-    root.querySelectorAll('[data-stage]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        sfx.playTap();
-        draft.palmStage = btn.dataset.stage;
-        renderModalInner();
-      });
+      if (flowBadge) flowBadge.textContent = `= ${Math.round(q)} L/min`;
     });
 
     root.querySelectorAll('[data-sweet]').forEach((btn) => {
@@ -234,17 +244,17 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
       });
     });
 
-    root.querySelectorAll('[data-lang]').forEach((btn) => {
+    root.querySelectorAll('[data-role]').forEach((btn) => {
       btn.addEventListener('click', () => {
         sfx.playTap();
-        draft.workerLang = btn.dataset.lang;
+        draft.userRole = btn.dataset.role;
         renderModalInner();
       });
     });
 
     root.querySelector('#close-setup-top-btn')?.addEventListener('click', () => {
       sfx.playTap();
-      updateState({ setupOpen: false });
+      updateState({ activeModal: null });
     });
 
     root.querySelector('#save-setup-btn')?.addEventListener('click', async () => {
@@ -252,11 +262,16 @@ export function renderSetupTab(root, { state, updateState, refreshWeather }) {
       const coordsChanged =
         Math.abs(draft.latitude - state.latitude) > 0.001 ||
         Math.abs(draft.longitude - state.longitude) > 0.001;
-      updateState({
+      const nextPatch = {
         ...draft,
+        palmStage: 'adult',
         isSetupComplete: true,
-        setupOpen: false
-      });
+        activeModal: null
+      };
+      if (draft.userRole === 'tester' && !state.lastSaltConfirmedAt) {
+        nextPatch.lastSaltConfirmedAt = new Date().toISOString();
+      }
+      updateState(nextPatch);
       if (coordsChanged || !state.weather) {
         await refreshWeather();
       }

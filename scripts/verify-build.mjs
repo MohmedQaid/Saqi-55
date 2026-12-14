@@ -10,6 +10,7 @@ const MODULE_ORDER = [
   'src/science/weatherService.js',
   'src/science/penOcr.js',
   'src/audio/soundEffects.js',
+  'src/audio/elevenVoiceSprites.js',
   'src/audio/voiceGuide.js',
   'src/app/setupTab.js',
   'src/app/saltCheckTab.js',
@@ -41,6 +42,13 @@ const REQUIRED_FILES = [
   'assets/icons/saqi-symbol-light.png',
   'assets/icons/favicon.png',
   'assets/icons/pwa-icon-512.png',
+  'assets/audio/voice-en.mp3',
+  'assets/audio/voice-ar.mp3',
+  'assets/audio/voice-ur.mp3',
+  'assets/audio/voice-hi.mp3',
+  'assets/audio/voice-bn.mp3',
+  'assets/videos/saqi55-intro-en.mp4',
+  'assets/videos/saqi55-intro-ar.mp4',
   'data/al-dhafra-2025-et0.json',
   ...CSS_ORDER,
   ...MODULE_ORDER
@@ -73,6 +81,14 @@ function pngDataUri(relPath) {
   const b64 = fs.readFileSync(path.join(ROOT, relPath)).toString('base64');
   return `data:image/png;base64,${b64}`;
 }
+
+const VOICE_B64_MAP = {
+  en: fs.readFileSync(path.join(ROOT, 'assets/audio/voice-en.mp3')).toString('base64'),
+  ar: fs.readFileSync(path.join(ROOT, 'assets/audio/voice-ar.mp3')).toString('base64'),
+  ur: fs.readFileSync(path.join(ROOT, 'assets/audio/voice-ur.mp3')).toString('base64'),
+  hi: fs.readFileSync(path.join(ROOT, 'assets/audio/voice-hi.mp3')).toString('base64'),
+  bn: fs.readFileSync(path.join(ROOT, 'assets/audio/voice-bn.mp3')).toString('base64')
+};
 
 const ICON_MAP = {
   './assets/icons/saqi-logo.png': pngDataUri('assets/icons/saqi-logo.png'),
@@ -138,6 +154,7 @@ const moduleEntries = MODULE_ORDER.map((relPath) => {
 const compiledJs = `(function () {
   "use strict";
   window.__SAQI55_BUNDLED_WEATHER__ = ${JSON.stringify(dataset)};
+  window.__SAQI55_VOICE_B64__ = ${JSON.stringify(VOICE_B64_MAP)};
   var __factories = {
 ${moduleEntries}
   };

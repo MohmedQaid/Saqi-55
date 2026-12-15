@@ -2,11 +2,13 @@
 
 **Live Prototype:** [https://saqi-55.netlify.app](https://saqi-55.netlify.app)
 
-[Brief](#brief) · [Prototype](#prototype) · [Data, Variables & Citations](#data-variables--citations) · [Farm Rollout & Production Plan](#farm-rollout--production-plan) · [Technical Appendix & Math](#technical-appendix--math)
+[Brief](#brief) · [Prototype](#prototype) · [Data, Variables & Citations](#data-variables--citations) · [Farm Rollout & Production Plan](#farm-rollout--production-plan) · [Tester Feedback & Iterations](#tester-feedback--iterations) · [Technical Appendix & Math](#technical-appendix--math)
 
 ---
 
 ## Brief
+
+### For prototyping purposes, SAQI 55 assumes basin bubblers, a single valve setup, and mature adult palms (not young offshoots). Because farms vary in shape and size, we plan to work directly with each farm to build a dedicated minimal version tailored to that specific farm.
 
 SAQI 55 is a research-backed watering guide estimated to save more than 50% of saline groundwater on UAE date farms while keeping wells within Abu Dhabi Law No. 5 of 2016 extraction limits to help owners avoid warnings and fines [1][3].
 
@@ -57,6 +59,24 @@ While high-flow basin bubblers (*فوارات*) are the most common emitter on t
 We intentionally kept extra flow-rate menus out of this MVP so the worker interface stays fast and uncluttered; because the repository is open source, an agricultural agency or local service provider can also use it to onboard farms directly.
 
 Once we gather field feedback from farmers, we plan to ship a generalized native version on Google Play and the Apple App Store using active developer accounts our team already maintains on both platforms.
+
+---
+
+## Tester Feedback & Iterations
+
+**Yazan Nawaf Al-Ahmed** — Director of the Innovation and Entrepreneurship Center, Al Ain University (Abu Dhabi Campus)
+
+In our review conversation, he advised making the interface simpler and more user-friendly, adding clearer instructions and next steps, replacing low-quality default speech with tools like ElevenLabs, and exploring opportunities to test the app in real farm environments.
+
+Following his feedback, we redesigned the app into a much cleaner, more intuitive single-screen workflow that keeps all irrigation math abstracted in the background, and we upgraded all five worker languages to studio-grade ElevenLabs voices using our subscription.
+
+We are actively looking for farm partners to run real-world trials, though we could not reliably complete an on-farm test before our submission deadline.
+
+**Abdulrhman Ahmed Drizi** — Software Engineering Student, Al Ain University
+
+In our conversation after those UI updates, he noted that the prototype felt well-researched with clear citations, worked smoothly, and was user-friendly, while pointing out that it currently assumes a single bubbler type, a single valve setup, and no young offshoot support.
+
+In response, we stated those prototyping assumptions prominently at the top of this README along with our plan to work directly with each farm to build a minimal tailored version suited to its specific layout and size.
 
 ---
 

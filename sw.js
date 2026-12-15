@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saqi55-pwa-v48';
+const CACHE_NAME = 'saqi55-pwa-v49';
 
 const APP_SHELL = [
   '/',

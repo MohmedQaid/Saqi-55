@@ -10077,8 +10077,6 @@ const VIDEO_SOURCES = Object.freeze({
   ar: './assets/videos/saqi55-intro-ar.mp4'
 });
 
-const VIDEO_LANG_KEY = 'saqi55_intro_video_lang_v1';
-
 let unmountCurrentView = null;
 let currentMode = null;
 let citationsModalEl = null;
@@ -10295,22 +10293,8 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-function getInitialVideoLang() {
-  try {
-    const saved = localStorage.getItem(VIDEO_LANG_KEY);
-    if (saved === 'ar' || saved === 'en') return saved;
-  } catch {}
-  return 'en';
-}
-
-function saveVideoLang(lang) {
-  try {
-    localStorage.setItem(VIDEO_LANG_KEY, lang);
-  } catch {}
-}
-
 function mountHomeChooser(container) {
-  let activeVideoLang = getInitialVideoLang();
+  let activeVideoLang = 'en';
   const standalone = isStandaloneInstalled();
 
   container.innerHTML = `
@@ -10447,7 +10431,6 @@ function mountHomeChooser(container) {
       sfx.playTap();
       const wasPlaying = videoEl && !videoEl.paused && !videoEl.ended;
       activeVideoLang = nextLang;
-      saveVideoLang(nextLang);
 
       langBtns.forEach((b) => {
         const active = b.dataset.vlang === nextLang;

@@ -4,6 +4,7 @@ import {
   stopVoiceCommand
 } from '../audio/voiceGuide.js';
 import { sfx } from '../audio/soundEffects.js';
+import { STOP_ICON_SVG, VOLUME_ICON_SVG } from './setupTab.js';
 
 export function renderDailyCommandTab(root, { state, computed, salinityWindow, updateState }) {
   let activeSegment = null;
@@ -18,27 +19,27 @@ export function renderDailyCommandTab(root, { state, computed, salinityWindow, u
     root.innerHTML = `
       <div class="timer-minimal-view">
         <div class="timer-hero-center">
-          <div class="command-eyebrow">Section Valve Timer</div>
+          <div class="command-eyebrow">Section valve timer</div>
 
           <div class="command-minutes-row">
             <span class="command-minutes-big num-tabular ${isReady ? '' : 'unconfigured'}">
               ${isReady ? computed.valveMinutes : '?'}
             </span>
-            <span class="command-minutes-unit">MIN</span>
+            <span class="command-minutes-unit">min</span>
           </div>
 
           ${
             isReady
               ? `
-            <p class="timer-instruction" dir="${voiceText.dir}">
+            <p class="timer-instruction" dir="${voiceText.dir}" lang="${state.workerLang}">
               <span class="stitched-seg ${activeSegment === 0 ? 'speaking' : ''}">${voiceText.prefix}</span>
-              <span class="stitched-seg seg-num num-tabular ${activeSegment === 1 ? 'speaking' : ''}">${voiceText.number}</span>
+              <bdi dir="ltr"><span class="stitched-seg seg-num num-tabular ${activeSegment === 1 ? 'speaking' : ''}">${voiceText.number}</span></bdi>
               <span class="stitched-seg ${activeSegment === 2 ? 'speaking' : ''}">${voiceText.suffix}</span>
             </p>
           `
               : !isConfigured
-              ? `<p class="timer-unready-note">Complete one-time setup in Settings first.</p>`
-              : `<p class="timer-unready-note">Set your 7-day well salinity reading to calculate minutes.</p>`
+              ? `<p class="timer-unready-note">Complete one-time setup in Settings first</p>`
+              : `<p class="timer-unready-note">Set your 7-day well salinity reading to calculate minutes</p>`
           }
 
           ${
@@ -59,18 +60,18 @@ export function renderDailyCommandTab(root, { state, computed, salinityWindow, u
             isReady
               ? `
             <button type="button" class="btn-primary timer-speak-btn" id="play-voice-btn">
-              ${isSpeaking ? '⏹ Stop' : '🔊 Speak Instruction'}
+              ${isSpeaking ? `${STOP_ICON_SVG}<span>Stop</span>` : `${VOLUME_ICON_SVG}<span>Speak instruction</span>`}
             </button>
           `
               : !isConfigured
               ? `
             <button type="button" class="btn-primary timer-speak-btn" id="open-settings-cta-btn">
-              Open Settings
+              Open settings
             </button>
           `
               : `
             <button type="button" class="btn-primary timer-speak-btn" id="open-salinity-cta-btn">
-              Set Salinity
+              Set salinity
             </button>
           `
           }

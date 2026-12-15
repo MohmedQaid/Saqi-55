@@ -1,6 +1,7 @@
 import { normalizeSalinityReading } from '../science/irrigationModel.js';
 import { analyzeSaltPenImage } from '../science/penOcr.js';
 import { sfx } from '../audio/soundEffects.js';
+import { CAMERA_ICON_SVG, CLOSE_ICON_SVG } from './setupTab.js';
 
 export function renderSaltCheckTab(root, { state, updateState }) {
   let pendingRaw = state.rawPenValue ?? state.ecwDsm;
@@ -15,21 +16,21 @@ export function renderSaltCheckTab(root, { state, updateState }) {
       <section class="sheet-modal-card">
         <div class="setup-card-header">
           <div>
-            <h2 class="sheet-modal-title">Set Salinity</h2>
+            <h2 class="sheet-modal-title">Set salinity</h2>
             <p class="field-hint">Valid for 7 days</p>
           </div>
-          <button type="button" class="sheet-close-btn" id="close-salinity-btn" aria-label="Close">✕</button>
+          <button type="button" class="sheet-close-btn" id="close-salinity-btn" aria-label="Close">${CLOSE_ICON_SVG}</button>
         </div>
 
         ${
           isTester
             ? `
           <div class="field-group">
-            <div class="field-label"><span>Sample Presets</span></div>
+            <div class="field-label"><span>Sample presets</span></div>
             <div class="preset-chips">
-              <button type="button" class="preset-chip ${Math.abs(norm.ecwDsm - 6.5) < 0.3 ? 'active' : ''}" data-sample-ec="6.5">6.5 dS/m</button>
-              <button type="button" class="preset-chip ${Math.abs(norm.ecwDsm - 14.5) < 0.3 ? 'active' : ''}" data-sample-ec="14.5">14.5 dS/m</button>
-              <button type="button" class="preset-chip ${Math.abs(norm.ecwDsm - 18.5) < 0.3 ? 'active' : ''}" data-sample-ec="18.5">18.5 dS/m</button>
+              <button type="button" class="preset-chip num-tabular ${Math.abs(norm.ecwDsm - 6.5) < 0.3 ? 'active' : ''}" data-sample-ec="6.5">6.5 dS/m</button>
+              <button type="button" class="preset-chip num-tabular ${Math.abs(norm.ecwDsm - 14.5) < 0.3 ? 'active' : ''}" data-sample-ec="14.5">14.5 dS/m</button>
+              <button type="button" class="preset-chip num-tabular ${Math.abs(norm.ecwDsm - 18.5) < 0.3 ? 'active' : ''}" data-sample-ec="18.5">18.5 dS/m</button>
             </div>
           </div>
         `
@@ -58,7 +59,7 @@ export function renderSaltCheckTab(root, { state, updateState }) {
           ${
             norm.autoUnitHint
               ? `<button type="button" class="preset-chip active" id="apply-unit-hint-btn" data-unit="${norm.autoUnitHint}" style="align-self:flex-start;">
-                  Convert ${norm.autoUnitHint === 'uS/cm' ? 'µS/cm' : 'ppm'} → dS/m?
+                  Convert ${norm.autoUnitHint === 'uS/cm' ? 'µS/cm' : 'ppm'} to dS/m
                 </button>`
               : ''
           }
@@ -73,8 +74,9 @@ export function renderSaltCheckTab(root, { state, updateState }) {
             class="ec-slider"
           />
 
-          <label class="btn-secondary" style="min-height:38px; padding:6px 12px; font-size:0.8rem; cursor:pointer;">
-            📷 Scan Pen Photo
+          <label class="btn-secondary" style="min-height:40px; padding:0 14px; font-size:0.82rem; cursor:pointer;">
+            ${CAMERA_ICON_SVG}
+            <span>Scan pen photo</span>
             <input id="pen-camera-input" type="file" accept="image/*" capture="environment" style="display:none;" />
           </label>
 
@@ -86,9 +88,9 @@ export function renderSaltCheckTab(root, { state, updateState }) {
             </div>
             ${
               ocrStatus.hasSunGlare
-                ? `<div class="timer-safety-note survival">Shade the pen screen or adjust slider above.</div>`
+                ? `<div class="timer-safety-note survival">Shade the pen screen or adjust the slider above</div>`
                 : ocrStatus.detectedText
-                ? `<div class="ed-badge mint" style="align-self:flex-start;">✓ ${ocrStatus.detectedText}</div>`
+                ? `<div class="ed-badge mint" style="align-self:flex-start;"><span class="status-dot ok"></span><span>${ocrStatus.detectedText}</span></div>`
                 : ''
             }
           `
@@ -97,7 +99,7 @@ export function renderSaltCheckTab(root, { state, updateState }) {
         </div>
 
         <button type="button" class="btn-primary" id="confirm-salt-btn" style="width:100%; min-height:44px; margin-top:8px;">
-          Save ${norm.ecwDsm.toFixed(1)} dS/m
+          Save <span class="num-tabular">${norm.ecwDsm.toFixed(1)}</span> dS/m
         </button>
       </section>
     `;

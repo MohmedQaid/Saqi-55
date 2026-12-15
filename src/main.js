@@ -1,11 +1,11 @@
 import { mountGameExperience } from './game/gameView.js';
 import { mountFarmerApp } from './app/farmerAppView.js';
 import { renderCitationsModalContent } from './citationsView.js';
+import { CLOSE_ICON_SVG, PLAY_ICON_SVG } from './app/setupTab.js';
 import { sfx } from './audio/soundEffects.js';
 
 const viewRoot = document.getElementById('app-view-root');
 const brandLink = document.getElementById('brand-home-link');
-const modeBtns = document.querySelectorAll('[data-navmode]');
 const citationsBtn = document.getElementById('open-citations-btn');
 
 const VIDEO_SOURCES = Object.freeze({
@@ -52,14 +52,6 @@ function resolveRouteMode() {
   return 'home';
 }
 
-function syncTopNavState(activeMode) {
-  modeBtns.forEach((btn) => {
-    const isMatch = btn.dataset.navmode === activeMode;
-    btn.classList.toggle('active', isMatch);
-    btn.setAttribute('aria-current', isMatch ? 'page' : 'false');
-  });
-}
-
 function openCitationsModal() {
   if (citationsModalEl) return;
   citationsBtn?.classList.add('active');
@@ -70,7 +62,7 @@ function openCitationsModal() {
   backdrop.id = 'citations-modal-backdrop';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
-  backdrop.setAttribute('aria-label', 'Citation and Data Sources');
+  backdrop.setAttribute('aria-label', 'Citation and data sources');
 
   const dialog = document.createElement('div');
   dialog.className = 'citations-modal-dialog';
@@ -123,7 +115,7 @@ function openInstallGuideModal() {
   backdrop.id = 'install-pwa-modal-backdrop';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
-  backdrop.setAttribute('aria-label', 'Install SAQI 55 App');
+  backdrop.setAttribute('aria-label', 'Install SAQI 55 app');
 
   backdrop.innerHTML = `
     <div class="install-modal-dialog">
@@ -132,37 +124,37 @@ function openInstallGuideModal() {
           <div class="install-modal-brand">
             <img src="./assets/icons/saqi-symbol.png" alt="SAQI 55" class="install-modal-icon" />
             <div>
-              <h2 class="install-modal-title">Install SAQI 55 App</h2>
-              <p class="install-modal-sub">Works offline · 0 AED recurring cost · No App Store required</p>
+              <h2 class="install-modal-title">Install SAQI 55</h2>
+              <p class="install-modal-sub">Works offline · 0 AED recurring cost · No app store required</p>
             </div>
           </div>
-          <button type="button" class="citations-close-btn" id="close-install-modal" aria-label="Close">✕</button>
+          <button type="button" class="citations-close-btn" id="close-install-modal" aria-label="Close">${CLOSE_ICON_SVG}</button>
         </div>
 
         <div class="install-modal-body">
           <div class="install-platform-card ${isIOS ? 'highlight' : ''}">
-            <div class="install-platform-title">iPhone &amp; iPad (Safari)</div>
+            <div class="install-platform-title">iPhone and iPad (Safari)</div>
             <ol class="install-steps-list">
-              <li>Tap the <strong>Share</strong> button <span class="install-key-badge">⎋</span> in Safari's bar.</li>
-              <li>Scroll and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+              <li>Tap the <strong>Share</strong> button in Safari's bar</li>
+              <li>Scroll and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong></li>
             </ol>
           </div>
 
           <div class="install-platform-card ${!isIOS ? 'highlight' : ''}">
-            <div class="install-platform-title">Android &amp; Chrome / Edge</div>
+            <div class="install-platform-title">Android and Chrome / Edge</div>
             <ol class="install-steps-list">
-              <li>Tap the browser menu <span class="install-key-badge">⋮</span> at the top corner.</li>
-              <li>Tap <strong>Install app</strong> (or <strong>Install and create shortcut</strong>).</li>
+              <li>Tap the browser menu <span class="install-key-badge">⋮</span> at the top corner</li>
+              <li>Tap <strong>Install app</strong> or <strong>Install and create shortcut</strong></li>
             </ol>
           </div>
 
           <div class="install-modal-note">
-            Inside the app, select <strong>Just Testing</strong> to load realistic Al Dhafra sample salinity and bubbler ranges (changeable anytime in ⚙ Setup).
+            Inside the app, select <strong>Just testing</strong> to load realistic Al Dhafra sample salinity and bubbler ranges (changeable anytime in Settings).
           </div>
 
           <div class="install-modal-actions">
             <button type="button" class="btn-primary install-open-web-btn" id="modal-try-web-btn">
-              Try App on Web Now →
+              Try app on web →
             </button>
           </div>
         </div>
@@ -213,7 +205,7 @@ async function handleInstallAppClick(installBtnEl) {
       promptEvent.userChoice
         ?.then((choice) => {
           if (choice?.outcome === 'accepted' && installBtnEl) {
-            installBtnEl.textContent = '✓ Installed — Open App';
+            installBtnEl.textContent = 'Installed — Open app';
           }
         })
         .catch(() => {});
@@ -258,13 +250,13 @@ function mountHomeChooser(container) {
   const standalone = isStandaloneInstalled();
 
   container.innerHTML = `
-    <section class="home-landing-page" aria-label="Welcome to SAQI 55">
+    <section class="home-landing-page" aria-label="SAQI 55">
       <div class="home-landing-grid">
         <div class="home-video-column">
           <div class="home-video-card">
             <div class="home-video-topbar">
-              <span class="home-video-badge">1-Min Overview</span>
-              <div class="home-lang-toggle" role="tablist" aria-label="Video Language">
+              <span class="home-video-badge">Overview</span>
+              <div class="home-lang-toggle" role="tablist" aria-label="Video language">
                 <button
                   type="button"
                   role="tab"
@@ -301,9 +293,9 @@ function mountHomeChooser(container) {
                 id="home-video-play-overlay"
                 aria-label="Play overview video"
               >
-                <span class="home-play-circle" aria-hidden="true">▶</span>
-                <span class="home-play-caption" id="home-play-caption">
-                  ${activeVideoLang === 'ar' ? 'شغّل الفيديو التعريفي (عربي)' : 'Watch 1-Min Overview'}
+                <span class="home-play-circle" aria-hidden="true">${PLAY_ICON_SVG}</span>
+                <span class="home-play-caption" id="home-play-caption" ${activeVideoLang === 'ar' ? 'dir="rtl" lang="ar"' : ''}>
+                  ${activeVideoLang === 'ar' ? 'شغل الفيديو التعريفي' : 'Watch overview'}
                 </span>
               </button>
             </div>
@@ -313,15 +305,15 @@ function mountHomeChooser(container) {
         <div class="home-actions-column">
           <div class="home-hero-card">
             <div class="home-brand-header">
-              <img src="./assets/icons/saqi-symbol.png" alt="SAQI 55 Emblem" class="home-hero-logo" />
+              <img src="./assets/icons/saqi-symbol.png" alt="SAQI 55 emblem" class="home-hero-logo" />
               <h1 class="home-hero-title">
-                SAQI 55 <span class="home-title-ar">ساقي 55</span>
+                SAQI 55 <span class="home-title-ar" lang="ar">ساقي 55</span>
               </h1>
             </div>
 
             <div class="home-cta-stack">
               <button type="button" class="btn-primary home-primary-install-btn" id="btn-install-pwa">
-                <span>${standalone ? 'Open Installed App' : 'Install App'}</span>
+                <span>${standalone ? 'Open installed app' : 'Install App'}</span>
               </button>
 
               <button type="button" class="btn-secondary home-try-web-btn" id="btn-try-app-web">
@@ -335,10 +327,10 @@ function mountHomeChooser(container) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                 <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.06.79 2.14v3.18c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
               </svg>
-              <span>GitHub Repository ↗</span>
+              <span>GitHub Repository</span>
             </a>
           </div>
 
@@ -400,8 +392,15 @@ function mountHomeChooser(container) {
       });
 
       if (playCaption) {
-        playCaption.textContent =
-          nextLang === 'ar' ? 'شغّل الفيديو التعريفي (عربي)' : 'Watch 1-Min Overview';
+        if (nextLang === 'ar') {
+          playCaption.setAttribute('dir', 'rtl');
+          playCaption.setAttribute('lang', 'ar');
+          playCaption.textContent = 'شغل الفيديو التعريفي';
+        } else {
+          playCaption.removeAttribute('dir');
+          playCaption.removeAttribute('lang');
+          playCaption.textContent = 'Watch overview';
+        }
       }
 
       if (videoEl) {
@@ -462,8 +461,6 @@ function navigateTo(mode, { pushHistory = true } = {}) {
     }
   }
 
-  syncTopNavState(targetMode);
-
   if (currentMode === targetMode && unmountCurrentView) {
     return;
   }
@@ -493,15 +490,6 @@ brandLink?.addEventListener('click', (e) => {
   closeCitationsModal();
   closeInstallGuideModal();
   navigateTo('home');
-});
-
-modeBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    sfx.playTap();
-    closeCitationsModal();
-    closeInstallGuideModal();
-    navigateTo(btn.dataset.navmode);
-  });
 });
 
 citationsBtn?.addEventListener('click', () => {

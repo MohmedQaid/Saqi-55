@@ -39,7 +39,7 @@ export function getSalinityWindowStatus(lastSaltConfirmedAt) {
     return {
       isValid: false,
       daysRemaining: 0,
-      label: 'Set Salinity (Required)'
+      label: 'Set salinity'
     };
   }
   const ts = new Date(lastSaltConfirmedAt).getTime();
@@ -47,7 +47,7 @@ export function getSalinityWindowStatus(lastSaltConfirmedAt) {
     return {
       isValid: false,
       daysRemaining: 0,
-      label: 'Set Salinity (Required)'
+      label: 'Set salinity'
     };
   }
   const remainingMs = SEVEN_DAYS_MS - Math.max(0, Date.now() - ts);
@@ -55,15 +55,15 @@ export function getSalinityWindowStatus(lastSaltConfirmedAt) {
     return {
       isValid: false,
       daysRemaining: 0,
-      label: 'Set Salinity (0d left)'
+      label: 'Set salinity (0d left)'
     };
   }
   const daysRemaining = Math.max(1, Math.min(7, Math.ceil(remainingMs / (24 * 60 * 60 * 1000))));
-  const dayWord = daysRemaining === 1 ? '1 day left' : `${daysRemaining} days left`;
+  const dayWord = daysRemaining === 1 ? '1d left' : `${daysRemaining}d left`;
   return {
     isValid: true,
     daysRemaining,
-    label: `Set Salinity (${dayWord})`
+    label: `Salinity · ${dayWord}`
   };
 }
 
@@ -184,7 +184,7 @@ export function mountFarmerApp(container) {
 
     container.innerHTML = `
       <div class="pwa-shell" dir="ltr">
-        <section class="app-single-card" aria-label="SAQI 55 Valve Timer">
+        <section class="app-single-card" aria-label="SAQI 55 valve timer">
           <header class="app-card-topbar">
             <button
               type="button"
@@ -199,6 +199,7 @@ export function mountFarmerApp(container) {
               aria-haspopup="dialog"
               aria-expanded="${state.activeModal === 'salinity'}"
             >
+              <span class="status-dot ${salinityWindow.isValid ? 'ok' : 'warn'}" aria-hidden="true"></span>
               <span>${salinityWindow.label}</span>
             </button>
 
@@ -226,25 +227,25 @@ export function mountFarmerApp(container) {
         ${
           state.userRole === null
             ? `
-          <div class="pwa-modal-backdrop" id="pwa-role-backdrop" role="dialog" aria-modal="true" aria-label="Choose App Mode">
+          <div class="pwa-modal-backdrop" id="pwa-role-backdrop" role="dialog" aria-modal="true" aria-label="Choose app mode">
             <div class="pwa-modal-dialog">
               <section class="pwa-role-card">
                 <h2 class="pwa-role-title">Testing or real farm?</h2>
 
                 <div class="pwa-role-options">
                   <button type="button" class="pwa-role-btn tester" id="choose-role-tester">
-                    <span class="pwa-role-btn-head">🧪 Just Testing</span>
-                    <span class="pwa-role-btn-desc">Loads sample Al Dhafra setup &amp; salinity presets</span>
+                    <span class="pwa-role-btn-head"><span class="status-dot ok"></span><span>Just testing</span></span>
+                    <span class="pwa-role-btn-desc">Loads sample Al Dhafra setup and salinity presets</span>
                   </button>
 
                   <button type="button" class="pwa-role-btn farmer" id="choose-role-farmer">
-                    <span class="pwa-role-btn-head">🌴 Real Farmer</span>
-                    <span class="pwa-role-btn-desc">Enter your own farm location, bucket speed &amp; salt pen</span>
+                    <span class="pwa-role-btn-head"><span class="status-dot"></span><span>Real farmer</span></span>
+                    <span class="pwa-role-btn-desc">Enter your own farm location, bucket speed, and salt pen</span>
                   </button>
                 </div>
 
                 <div class="pwa-role-footnote">
-                  Change anytime in <strong>Settings</strong>.
+                  Change anytime in <strong>Settings</strong>
                 </div>
               </section>
             </div>

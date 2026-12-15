@@ -4,6 +4,7 @@ import {
 } from '../audio/voiceGuide.js';
 import { calculateDailyIrrigation } from '../science/irrigationModel.js';
 import { sfx } from '../audio/soundEffects.js';
+import { LOCATE_ICON_SVG, STOP_ICON_SVG, VOLUME_ICON_SVG } from '../app/setupTab.js';
 
 const COMPACT_LANGS = [
   { code: 'en', short: 'EN' },
@@ -18,14 +19,14 @@ const WHY_CONTENT = {
     text: 'Queries Open-Meteo for your farm’s daily evaporation (ET₀), capturing how much moisture sun, heat, and wind pull from each palm (FAO-56).',
     svg: `
       <svg viewBox="0 0 236 68" width="100%" class="mw-eq-svg" role="img" aria-label="Equation showing GPS sets ET0">
-        <rect x="1" y="1" width="234" height="66" rx="10" fill="#FAF6EE" stroke="#14281D" stroke-width="1.5"/>
-        <text x="12" y="21.5" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#14281D">V =</text>
-        <rect x="35" y="7" width="38" height="21" rx="6" fill="#D7EFE2" stroke="#0B6B43" stroke-width="1.8"/>
-        <text x="54" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#0B6B43">ET₀</text>
-        <text x="78" y="21.5" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#354C3F">× Kc × A × Ks × Flush</text>
+        <rect x="1" y="1" width="234" height="66" rx="8" fill="#F7F4EE" stroke="rgba(20,40,29,0.16)" stroke-width="1"/>
+        <text x="12" y="21.5" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#14281D">V =</text>
+        <rect x="35" y="7" width="38" height="21" rx="5" fill="#E6F2EC" stroke="#0B6B43" stroke-width="1.2"/>
+        <text x="54" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0B6B43">ET₀</text>
+        <text x="78" y="21.5" font-family="JetBrains Mono, monospace" font-size="10" font-weight="500" fill="#48594F">× Kc × A × Ks × Flush</text>
         <polygon points="54,30 49,37 59,37" fill="#0B6B43"/>
-        <path d="M54,36 L54,50 L65,50" fill="none" stroke="#0B6B43" stroke-width="1.8" stroke-linecap="round"/>
-        <text x="70" y="53.5" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" fill="#0B6B43">From Farm GPS Weather</text>
+        <path d="M54,36 L54,50 L65,50" fill="none" stroke="#0B6B43" stroke-width="1.5" stroke-linecap="round"/>
+        <text x="70" y="53.5" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="600" fill="#0B6B43">From farm GPS weather</text>
       </svg>
     `
   },
@@ -33,13 +34,13 @@ const WHY_CONTENT = {
     text: 'Times how fast your farm’s bubbler fills 10 liters to find pipe speed (Q), converting daily liters into exact valve minutes.',
     svg: `
       <svg viewBox="0 0 236 68" width="100%" class="mw-eq-svg" role="img" aria-label="Equation showing 10L bucket sets pipe flow Q">
-        <rect x="1" y="1" width="234" height="66" rx="10" fill="#FAF6EE" stroke="#14281D" stroke-width="1.5"/>
-        <text x="14" y="21.5" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#14281D">Minutes = Water (L) ÷</text>
-        <rect x="155" y="7" width="67" height="21" rx="6" fill="#DFF1FA" stroke="#184D4E" stroke-width="1.8"/>
-        <text x="188.5" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="800" fill="#184D4E">Q (L/m)</text>
-        <polygon points="188.5,30 183.5,37 193.5,37" fill="#184D4E"/>
-        <path d="M188.5,36 L188.5,50 L176,50" fill="none" stroke="#184D4E" stroke-width="1.8" stroke-linecap="round"/>
-        <text x="171" y="53.5" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" fill="#184D4E">From 10L Bucket Speed</text>
+        <rect x="1" y="1" width="234" height="66" rx="8" fill="#F7F4EE" stroke="rgba(20,40,29,0.16)" stroke-width="1"/>
+        <text x="14" y="21.5" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#14281D">Minutes = Water (L) ÷</text>
+        <rect x="155" y="7" width="67" height="21" rx="5" fill="#E6F1F7" stroke="#1C73A8" stroke-width="1.2"/>
+        <text x="188.5" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="600" fill="#135680">Q (L/m)</text>
+        <polygon points="188.5,30 183.5,37 193.5,37" fill="#135680"/>
+        <path d="M188.5,36 L188.5,50 L176,50" fill="none" stroke="#135680" stroke-width="1.5" stroke-linecap="round"/>
+        <text x="171" y="53.5" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="600" fill="#135680">From 10L bucket speed</text>
       </svg>
     `
   },
@@ -47,17 +48,17 @@ const WHY_CONTENT = {
     text: 'Well salinity (ECw) slows root uptake via osmotic pressure (Ks) while setting a capped rinse (Flush) to push salt below roots.',
     svg: `
       <svg viewBox="0 0 236 68" width="100%" class="mw-eq-svg" role="img" aria-label="Equation showing salt pen sets Ks and Flush">
-        <rect x="1" y="1" width="234" height="66" rx="10" fill="#FAF6EE" stroke="#14281D" stroke-width="1.5"/>
-        <text x="11" y="21.5" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="800" fill="#354C3F">V = ET₀·Kc·A ×</text>
-        <rect x="108" y="7" width="36" height="21" rx="6" fill="#FDF0DC" stroke="#B2590E" stroke-width="1.8"/>
-        <text x="126" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#B2590E">Ks</text>
-        <text x="151" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#354C3F">×</text>
-        <rect x="158" y="7" width="64" height="21" rx="6" fill="#FDF0DC" stroke="#B2590E" stroke-width="1.8"/>
-        <text x="190" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#B2590E">Flush</text>
-        <polygon points="126,30 121,36.5 131,36.5" fill="#B2590E"/>
-        <polygon points="190,30 185,36.5 195,36.5" fill="#B2590E"/>
-        <path d="M126,35.5 L126,43 L190,43 L190,35.5 M158,43 L158,47" fill="none" stroke="#B2590E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="118" y="59.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.8" font-weight="800" fill="#B2590E">From 50 AED Salt Pen (ECw)</text>
+        <rect x="1" y="1" width="234" height="66" rx="8" fill="#F7F4EE" stroke="rgba(20,40,29,0.16)" stroke-width="1"/>
+        <text x="11" y="21.5" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="500" fill="#48594F">V = ET₀·Kc·A ×</text>
+        <rect x="108" y="7" width="36" height="21" rx="5" fill="#FBF1E3" stroke="#A85510" stroke-width="1.2"/>
+        <text x="126" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#A85510">Ks</text>
+        <text x="151" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500" fill="#48594F">×</text>
+        <rect x="158" y="7" width="64" height="21" rx="5" fill="#FBF1E3" stroke="#A85510" stroke-width="1.2"/>
+        <text x="190" y="21.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#A85510">Flush</text>
+        <polygon points="126,30 121,36.5 131,36.5" fill="#A85510"/>
+        <polygon points="190,30 185,36.5 195,36.5" fill="#A85510"/>
+        <path d="M126,35.5 L126,43 L190,43 L190,35.5 M158,43 L158,47" fill="none" stroke="#A85510" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="118" y="59.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.8" font-weight="600" fill="#A85510">From 50 AED salt pen (ECw)</text>
       </svg>
     `
   }
@@ -125,7 +126,7 @@ export function renderSidePanelApp(
     if (!whyCategory) return '';
     return `
       <button type="button" class="mw-why-btn ${whyOpen ? 'active' : ''}" id="mw-why-toggle-btn" aria-expanded="${whyOpen}">
-        ${whyOpen ? '✕ Close' : '? Why'}
+        ${whyOpen ? 'Close' : 'Why'}
       </button>
     `;
   }
@@ -144,14 +145,14 @@ export function renderSidePanelApp(
   function draw() {
     if (minimized) {
       container.innerHTML = `
-        <div class="phone-widget" style="border-radius:999px;">
-          <div class="phone-widget-bezel" style="padding:6px 11px; cursor:pointer;" id="mw-expand-bar">
+        <div class="phone-widget" style="border-radius:8px;">
+          <div class="phone-widget-bezel" style="padding:0 10px; cursor:pointer;" id="mw-expand-bar">
             <div class="phone-widget-brand">
               <img src="./assets/icons/saqi-symbol-light.png" alt="SAQI 55" />
               <span>SAQI 55</span>
               ${
                 step === 'year_done'
-                  ? `<span style="color:#A7F3D0;">· ✓ Year Done</span>`
+                  ? `<span style="color:#A7F3D0;">· Year done</span>`
                   : isSaltConfirmed
                   ? `<span class="num-tabular" style="color:#A7F3D0;">· ${dailyCalc.valveMinutes}m</span>`
                   : ''
@@ -174,23 +175,24 @@ export function renderSidePanelApp(
     if (step === 'locate') {
       bodyHtml = `
         <div class="mw-stage-head">
-          <span class="mw-stage-title">1 · Farm Location</span>
+          <span class="mw-stage-title">1 · Farm location</span>
           ${renderWhyButton()}
         </div>
         <div class="mw-mini-map">
-          <span>🌴 Al Dhafra Farm</span>
+          ${LOCATE_ICON_SVG}
+          <span>Al Dhafra farm</span>
         </div>
-        <button type="button" class="mw-btn" id="mw-locate-btn">Locate Farm</button>
+        <button type="button" class="mw-btn" id="mw-locate-btn">Locate farm</button>
         ${renderWhyDrawer()}
       `;
     } else if (step === 'measure') {
       bodyHtml = `
         <div class="mw-stage-head">
-          <span class="mw-stage-title">2 · 10L Bucket (5s)</span>
+          <span class="mw-stage-title">2 · 10L bucket (5s)</span>
           ${renderWhyButton()}
         </div>
         <button type="button" class="mw-btn ${isNearBubbler ? '' : 'secondary'}" id="mw-measure-btn">
-          ${isNearBubbler ? 'Measure' : 'At Bubbler →'}
+          ${isNearBubbler ? 'Measure' : 'At bubbler →'}
         </button>
         ${renderWhyDrawer()}
       `;
@@ -210,34 +212,34 @@ export function renderSidePanelApp(
     } else if (step === 'salt_sample') {
       bodyHtml = `
         <div class="mw-stage-head">
-          <span class="mw-stage-title">3 · Salt Pen Check</span>
+          <span class="mw-stage-title">3 · Salt pen check</span>
           ${renderWhyButton()}
         </div>
         <button type="button" class="mw-btn ${isNearBubbler ? '' : 'secondary'}" id="mw-salt-dip-btn">
-          ${isNearBubbler ? 'Dip Salt Pen' : 'At Bubbler →'}
+          ${isNearBubbler ? 'Dip salt pen' : 'At bubbler →'}
         </button>
         ${renderWhyDrawer()}
       `;
     } else if (step === 'salt_dipping') {
       bodyHtml = `
         <div class="mw-stage-head">
-          <span class="mw-stage-title">Dipping Salt Pen…</span>
+          <span class="mw-stage-title">Dipping salt pen…</span>
           ${renderWhyButton()}
         </div>
         <div class="mw-lcd-strip" style="justify-content:center;">
-          <span class="num-tabular" style="font-weight:800; font-size:0.84rem;">Reading ECw…</span>
+          <span class="num-tabular" style="font-weight:500; font-size:0.82rem;">Reading ECw…</span>
         </div>
         ${renderWhyDrawer()}
       `;
     } else if (step === 'salt_confirm') {
       bodyHtml = `
         <div class="mw-stage-head">
-          <span class="mw-stage-title">Week 1 Salinity</span>
+          <span class="mw-stage-title">Week 1 salinity</span>
           ${renderWhyButton()}
         </div>
         <div class="mw-lcd-strip">
-          <span class="num-tabular" style="font-weight:800; font-size:0.92rem;">${activeEcw.toFixed(1)} dS/m</span>
-          <button type="button" class="mw-btn" id="mw-confirm-salt-btn" style="width:auto; padding:3px 10px; min-height:25px;">Confirm</button>
+          <span class="num-tabular" style="font-weight:600; font-size:0.9rem;">${activeEcw.toFixed(1)} dS/m</span>
+          <button type="button" class="mw-btn" id="mw-confirm-salt-btn" style="width:auto; padding:0 10px; height:26px;">Confirm</button>
         </div>
         ${renderWhyDrawer()}
       `;
@@ -245,7 +247,7 @@ export function renderSidePanelApp(
       bodyHtml = `
         <div class="mw-done-box">
           <div class="mw-done-check" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           </div>
@@ -256,10 +258,10 @@ export function renderSidePanelApp(
     } else {
       bodyHtml = `
         <div style="text-align:center;">
-          <div style="font-size:0.6rem; font-weight:800; text-transform:uppercase; color:var(--ink-muted);">
-            ${step === 'running_year' ? `Wk ${currentDayRecord?.week || 1} Valve Timer` : 'Section Valve Timer'}
+          <div style="font-size:0.7rem; font-weight:500; color:var(--ink-secondary);">
+            ${step === 'running_year' ? `Week ${currentDayRecord?.week || 1} valve timer` : 'Section valve timer'}
           </div>
-          <div class="mw-minutes-num num-tabular">${dailyCalc.valveMinutes} MIN</div>
+          <div class="mw-minutes-num num-tabular">${dailyCalc.valveMinutes} min</div>
         </div>
 
         <div class="mw-lang-voice-bar">
@@ -276,17 +278,17 @@ export function renderSidePanelApp(
             type="button"
             class="mw-voice-icon-btn ${isSpeaking ? 'speaking' : ''}"
             id="mw-voice-btn"
-            title="Play Voice Command"
-            aria-label="Play Voice Command"
+            title="Play voice command"
+            aria-label="Play voice command"
           >
-            ${isSpeaking ? '⏹' : '🔊'}
+            ${isSpeaking ? STOP_ICON_SVG : VOLUME_ICON_SVG}
           </button>
         </div>
 
         ${
           step === 'ready_voice'
             ? `<button type="button" class="mw-btn mw-run-year-hero" id="mw-run-year-btn">
-                Run Year →
+                Run year →
               </button>`
             : ''
         }
@@ -305,15 +307,18 @@ export function renderSidePanelApp(
 
         <div class="mw-status-strip">
           <span class="mw-chip ${isLocated ? 'ready' : ''}">
-            ${isLocated ? '📍 GPS ✓' : '📍 GPS'}
+            <span class="status-dot ${isLocated ? 'ok' : ''}"></span>
+            <span>GPS</span>
           </span>
           <span class="mw-chip num-tabular ${isMeasured ? 'ready' : ''}">
-            ${isMeasured ? `💧 ${flowLpm.toFixed(0)}L/m` : '💧 Flow'}
+            <span class="status-dot ${isMeasured ? 'ok' : ''}"></span>
+            <span>${isMeasured ? `${flowLpm.toFixed(0)}L/m` : 'Flow'}</span>
           </span>
           <span class="mw-chip num-tabular ${
             saltFlashActive ? 'pulse' : isSaltConfirmed ? 'ready' : ''
           }">
-            ${isSaltConfirmed ? `🧂 ${activeEcw.toFixed(1)}` : '🧂 Salt'}
+            <span class="status-dot ${saltFlashActive ? 'warn' : isSaltConfirmed ? 'ok' : ''}"></span>
+            <span>${isSaltConfirmed ? `${activeEcw.toFixed(1)}` : 'Salt'}</span>
           </span>
         </div>
 

@@ -8,23 +8,23 @@ export function renderResultsShowcase(container, { simResult }) {
 
   container.innerHTML = `
     <div class="results-in-game">
-      <section class="results-kpi-strip" aria-label="Key Simulation Statistics">
-        <div class="results-kpi-card">
+      <section class="results-kpi-strip" aria-label="Key simulation statistics">
+        <div class="results-kpi-card accent">
+          <div class="results-kpi-label">Groundwater saved</div>
           <div class="results-kpi-big num-tabular">${savedPctRounded}%</div>
-          <div class="results-kpi-label">Groundwater Saved</div>
           <div class="results-kpi-sub num-tabular">${saqiM3Rounded} m³ vs ${tradM3Rounded} m³</div>
         </div>
 
         <div class="results-kpi-card">
-          <div class="results-kpi-big num-tabular">−${saltSavedRounded} Tons</div>
-          <div class="results-kpi-label">Less Salt Dumped</div>
+          <div class="results-kpi-label">Less salt dumped</div>
+          <div class="results-kpi-big num-tabular">−${saltSavedRounded} tons</div>
           <div class="results-kpi-sub num-tabular">${Math.round(simResult.totalSaqiSaltTons)} t vs ${Math.round(simResult.totalTradSaltTons)} t</div>
         </div>
 
         <div class="results-kpi-card">
-          <div class="results-kpi-big">Safe</div>
-          <div class="results-kpi-label">6,000 m³ Well Legal Annual Limit</div>
-          <div class="results-kpi-sub">Old habit broke limit Day ${simResult.tradQuotaBreachDay}</div>
+          <div class="results-kpi-label">6,000 m³ well legal annual limit</div>
+          <div class="results-kpi-big">Under limit</div>
+          <div class="results-kpi-sub">Old habit exceeded limit on Day <span class="num-tabular">${simResult.tradQuotaBreachDay}</span></div>
         </div>
       </section>
 
@@ -32,13 +32,13 @@ export function renderResultsShowcase(container, { simResult }) {
         <div class="results-outcomes-stack">
           <div class="outcome-visual-card bad">
             <div>
-              <span class="ed-badge crimson">Level 1 · Old Habit</span>
+              <span class="ed-badge crimson">Level 1 · Old habit</span>
               <h3 class="outcome-rate-title num-tabular">275 L / day</h3>
               <div class="outcome-quota-line bad num-tabular">
-                ${tradM3Rounded} m³ · Over Limit
+                ${tradM3Rounded} m³ · Over limit
               </div>
               <div class="outcome-desc-line">
-                Salt-crusted soil &amp; stressed palms
+                Salt-crusted soil and stressed palms
               </div>
             </div>
             <canvas id="vignette-bad" width="110" height="120" class="outcome-palm-canvas"></canvas>
@@ -49,10 +49,10 @@ export function renderResultsShowcase(container, { simResult }) {
               <span class="ed-badge mint">Level 2 · SAQI 55</span>
               <h3 class="outcome-rate-title num-tabular">~${simResult.meanSaqiLitersPerPalm} L / day</h3>
               <div class="outcome-quota-line good num-tabular">
-                ${saqiM3Rounded} m³ · Under Limit
+                ${saqiM3Rounded} m³ · Under limit
               </div>
               <div class="outcome-desc-line">
-                Flushed clean soil &amp; healthy palms
+                Flushed clean soil and healthy palms
               </div>
             </div>
             <canvas id="vignette-good" width="110" height="120" class="outcome-palm-canvas"></canvas>
@@ -61,10 +61,10 @@ export function renderResultsShowcase(container, { simResult }) {
 
         <div class="ed-card results-chart-panel">
           <div class="results-chart-head">
-            <span class="results-chart-title">Annual Well Water Used (m³)</span>
+            <span class="results-chart-title">Annual well water used (m³)</span>
             <div class="results-chart-legend">
-              <span style="color:#C41E2E;">● Old Habit (${tradM3Rounded} m³)</span>
-              <span style="color:#0B6B43;">● SAQI 55 (${saqiM3Rounded} m³)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#C42B36;"></span><span>Old habit (<span class="num-tabular">${tradM3Rounded}</span> m³)</span></span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#0B6B43;"></span><span>SAQI 55 (<span class="num-tabular">${saqiM3Rounded}</span> m³)</span></span>
             </div>
           </div>
           <div class="results-chart-box">
@@ -126,15 +126,18 @@ function drawPalmVignette(canvas, { saltCrust, stressLevel, showDates }) {
 function drawCumulativeQuotaChart(canvas, sim) {
   if (!canvas || !canvas.parentElement) return;
   const rect = canvas.parentElement.getBoundingClientRect();
-  const w = Math.max(260, rect.width || 480);
-  const h = Math.max(170, rect.height || 210);
+  const w = Math.max(240, Math.round(rect.width || 480));
+  const h = Math.max(188, Math.round(rect.height || 208));
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
   const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
 
-  const pad = { l: 48, r: 20, t: 20, b: 30 };
+  const pad = { l: 42, r: 16, t: 22, b: 30 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
   const maxY = 11000;
@@ -142,10 +145,10 @@ function drawCumulativeQuotaChart(canvas, sim) {
   const xOf = (dayIdx) => pad.l + (dayIdx / 364) * pw;
   const yOf = (val) => pad.t + ph - (val / maxY) * ph;
 
-  ctx.strokeStyle = 'rgba(20, 40, 29, 0.10)';
+  ctx.strokeStyle = 'rgba(20, 40, 29, 0.08)';
   ctx.lineWidth = 1;
-  ctx.fillStyle = '#5C7065';
-  ctx.font = '700 10px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#6C7A72';
+  ctx.font = '500 11px "JetBrains Mono", monospace';
   ctx.textAlign = 'right';
   for (const gv of [0, 3000, 6000, 9000]) {
     const gy = yOf(gv);
@@ -153,25 +156,29 @@ function drawCumulativeQuotaChart(canvas, sim) {
     ctx.moveTo(pad.l, gy);
     ctx.lineTo(w - pad.r, gy);
     ctx.stroke();
-    ctx.fillText(`${gv / 1000}k`, pad.l - 7, gy + 3.5);
+    ctx.fillText(`${gv / 1000}k`, pad.l - 8, gy + 3.5);
   }
 
   const qY = yOf(sim.quotaM3);
-  ctx.strokeStyle = '#B2590E';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = '#A85510';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 4]);
   ctx.beginPath();
   ctx.moveTo(pad.l, qY);
   ctx.lineTo(w - pad.r, qY);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = '#B2590E';
-  ctx.font = '800 10.5px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#A85510';
+  ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('6,000 m³ Well Legal Annual Limit', pad.l + 6, qY - 6);
+  ctx.fillText(
+    w < 380 ? '6,000 m³ legal limit' : '6,000 m³ well legal annual limit',
+    pad.l + 6,
+    qY - 6
+  );
 
-  ctx.strokeStyle = '#C41E2E';
-  ctx.lineWidth = 2.8;
+  ctx.strokeStyle = '#C42B36';
+  ctx.lineWidth = 2.0;
   ctx.beginPath();
   sim.days.forEach((d, i) => {
     if (i === 0) ctx.moveTo(xOf(i), yOf(d.cumTradM3));
@@ -180,7 +187,7 @@ function drawCumulativeQuotaChart(canvas, sim) {
   ctx.stroke();
 
   ctx.strokeStyle = '#0B6B43';
-  ctx.lineWidth = 2.8;
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
   sim.days.forEach((d, i) => {
     if (i === 0) ctx.moveTo(xOf(i), yOf(d.cumSaqiM3));
@@ -190,15 +197,15 @@ function drawCumulativeQuotaChart(canvas, sim) {
 
   if (sim.tradQuotaBreachDay) {
     const bIdx = sim.tradQuotaBreachDay - 1;
-    ctx.fillStyle = '#C41E2E';
+    ctx.fillStyle = '#C42B36';
     ctx.beginPath();
-    ctx.arc(xOf(bIdx), qY, 4.8, 0, Math.PI * 2);
+    ctx.arc(xOf(bIdx), qY, 4.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
   const months = ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'];
-  ctx.fillStyle = '#5C7065';
-  ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#6C7A72';
+  ctx.font = '500 11px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   months.forEach((m, idx) => {
     ctx.fillText(m, xOf(idx * 61), h - 8);

@@ -7,6 +7,7 @@ import { createFarmCanvasController } from './farmCanvas.js';
 import { computeCelestialState } from './farmArt.js';
 import { renderSidePanelApp } from './sidePanelApp.js';
 import { renderResultsShowcase } from './resultsView.js';
+import { SUN_ICON_SVG, MOON_ICON_SVG } from '../app/setupTab.js';
 import { sfx } from '../audio/soundEffects.js';
 import { stopVoiceCommand } from '../audio/voiceGuide.js';
 
@@ -467,14 +468,14 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     }
     if (state.phase === 'l1_running') {
       return overQuota
-        ? '⚠ 6,000 m³ well legal annual limit exceeded — salt crusting soil'
+        ? '6,000 m³ well legal annual limit exceeded — salt crusting soil'
         : 'Watering 275 L/palm every single day…';
     }
     if (state.phase === 'l1_done') {
-      return '10,038 m³ used — Legal annual limit broken & palms salt-stressed.';
+      return '10,038 m³ used — legal annual limit exceeded and palms salt-stressed';
     }
     if (state.phase === 'l2_locate') {
-      return 'Tap Locate Farm on the SAQI 55 phone (or tap ? Why)';
+      return 'Tap Locate farm on the SAQI 55 phone (or tap Why)';
     }
     if (state.phase === 'l2_measure') {
       return state.isNearBubbler
@@ -482,10 +483,10 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
         : 'Use Move buttons below to reach the first palm';
     }
     if (state.phase === 'l2_measuring') {
-      return 'Measuring 10-Liter bucket flow at the bubbler…';
+      return 'Measuring 10-liter bucket flow at the bubbler…';
     }
     if (state.phase === 'l2_salt_sample') {
-      return 'Press Dip Salt Pen on the SAQI 55 phone';
+      return 'Press Dip salt pen on the SAQI 55 phone';
     }
     if (state.phase === 'l2_salt_dipping') {
       return 'Dipping 50 AED salt pen into sample cup…';
@@ -494,16 +495,16 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
       return `Confirm ${state.sampledEcwDsm.toFixed(1)} dS/m on the SAQI 55 phone`;
     }
     if (state.phase === 'l2_ready_voice') {
-      return 'Tap Voice or Run Year on the SAQI 55 phone';
+      return 'Tap voice or Run year on the SAQI 55 phone';
     }
     if (state.phase === 'l2_running') {
       return state.saltFlashActive
-        ? `Weekly Salt Check (Week ${d.week}): ${d.ecwDsm.toFixed(1)} dS/m — updating daily valve!`
-        : `Adapting to weather & weekly salt (${d.saqiPalmLiters} L/day · ${d.ecwDsm.toFixed(1)} dS/m)…`;
+        ? `Weekly salt check (Week ${d.week}): ${d.ecwDsm.toFixed(1)} dS/m — updating daily valve`
+        : `Adapting to weather and weekly salt (${d.saqiPalmLiters} L/day · ${d.ecwDsm.toFixed(1)} dS/m)…`;
     }
     if (state.phase === 'l2_done') {
       const saqiTotal = Math.round(state.simResult.totalSaqiM3).toLocaleString();
-      return `${saqiTotal} m³ used across 52 weekly checks — Under the 6,000 m³ legal annual limit!`;
+      return `${saqiTotal} m³ used across 52 weekly checks — under the 6,000 m³ legal annual limit`;
     }
     return '';
   }
@@ -551,14 +552,18 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
       isRunning,
       isL1 ? 'level1' : 'level2'
     );
-    const dayIcon = celestial.nightFactor > 0.5 ? '🌙' : '☀️';
+    const dayIcon = celestial.nightFactor > 0.5 ? MOON_ICON_SVG : SUN_ICON_SVG;
+    const isNightKey = celestial.nightFactor > 0.5 ? 'n' : 'd';
 
     const controlsKey = `${state.stage}|${state.phase}|${state.simSpeed}|${state.level1Completed}|${state.level2Completed}`;
 
     if (controlsKey === lastRenderedControlsKey) {
       const dayIconEl = hudBar.querySelector('#hud-day-icon');
       const dayNumEl = hudBar.querySelector('#hud-day-num');
-      if (dayIconEl) dayIconEl.textContent = dayIcon;
+      if (dayIconEl && dayIconEl.dataset.mode !== isNightKey) {
+        dayIconEl.dataset.mode = isNightKey;
+        dayIconEl.innerHTML = dayIcon;
+      }
       if (dayNumEl) dayNumEl.textContent = `${d.day}`;
 
       const dwMetric = hudBar.querySelector('#hud-daily-water-metric');
@@ -584,7 +589,7 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
       }
       if (limitVal) {
         limitVal.classList.toggle('overflow', overQuota);
-        limitVal.textContent = `${overQuota ? '⚠ ' : ''}${Math.round(cumM3).toLocaleString()} / 6,000 m³`;
+        limitVal.textContent = `${Math.round(cumM3).toLocaleString()} / 6,000 m³`;
       }
       if (yearFill) yearFill.style.width = `${yearPct}%`;
       if (yearVal) yearVal.textContent = `Day ${d.day} / 365`;
@@ -603,7 +608,7 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
           state.stage === 'level1' ? 'active' : l1Done ? 'done' : ''
         }" data-lvl="level1">
           <span class="prog-num">${l1Done ? '✓' : '1'}</span>
-          <span>Level 1<span class="prog-sub"> · Old Habit</span></span>
+          <span>Level 1<span class="prog-sub"> · Old habit</span></span>
         </button>
         <span class="prog-connector ${state.level1Completed ? 'done' : ''}" aria-hidden="true"></span>
         <button type="button" class="prog-step ${
@@ -617,20 +622,20 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
           state.stage === 'results' ? 'active' : ''
         }" data-lvl="results">
           <span class="prog-num">3</span>
-          <span>Key Numbers</span>
+          <span>Key numbers</span>
         </button>
       </div>
 
-      <div class="hud-stats-row" aria-label="Day Counter and Daily Water">
-        <div class="hud-day-badge" aria-label="Current Day">
-          <span class="hud-day-icon" id="hud-day-icon">${dayIcon}</span>
+      <div class="hud-stats-row" aria-label="Day counter and daily water">
+        <div class="hud-day-badge" aria-label="Current day">
+          <span class="hud-day-icon" id="hud-day-icon" data-mode="${isNightKey}">${dayIcon}</span>
           <span class="hud-day-lbl">Day</span>
           <span class="hud-day-num num-tabular" id="hud-day-num">${d.day}</span>
           <span class="hud-day-total num-tabular">/ 365</span>
         </div>
         <span class="stat-divider" aria-hidden="true"></span>
         <div class="stat-metric inline ${isL2Uncalibrated ? 'pending' : !isL1 ? 'good' : ''}" id="hud-daily-water-metric">
-          <span class="stat-caption">Daily Water</span>
+          <span class="stat-caption">Daily water</span>
           <span class="stat-value num-tabular" id="hud-daily-water-val">${dailyWaterText}</span>
         </div>
       </div>
@@ -647,26 +652,26 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
 
     let actionHtml = '';
     if (state.phase === 'l1_done') {
-      actionHtml = `<button type="button" class="btn-primary" id="next-to-l2-btn" style="min-height:40px; padding:6px 18px; font-size:0.88rem;">Next: Level 2 (SAQI 55) →</button>`;
+      actionHtml = `<button type="button" class="btn-primary" id="next-to-l2-btn" style="min-height:40px; padding:6px 18px; font-size:0.86rem;">Next: Level 2 (SAQI 55) →</button>`;
     } else if (state.phase === 'l2_done') {
-      actionHtml = `<button type="button" class="btn-primary" id="goto-results-btn" style="min-height:40px; padding:6px 18px; font-size:0.88rem;">See Key Numbers →</button>`;
+      actionHtml = `<button type="button" class="btn-primary" id="goto-results-btn" style="min-height:40px; padding:6px 18px; font-size:0.86rem;">See key numbers →</button>`;
     } else if (isRunning) {
       actionHtml = `
         <div style="display:flex; gap:6px; align-items:center;">
-          <button type="button" class="preset-chip ${state.simSpeed === 1 ? 'active' : ''}" id="spd-1x">1×</button>
-          <button type="button" class="preset-chip ${state.simSpeed === 3 ? 'active' : ''}" id="spd-3x">3×</button>
-          <button type="button" class="btn-secondary" id="spd-skip" style="min-height:34px; padding:4px 12px; font-size:0.8rem;">Finish Year →</button>
+          <button type="button" class="preset-chip num-tabular ${state.simSpeed === 1 ? 'active' : ''}" id="spd-1x">1×</button>
+          <button type="button" class="preset-chip num-tabular ${state.simSpeed === 3 ? 'active' : ''}" id="spd-3x">3×</button>
+          <button type="button" class="btn-secondary" id="spd-skip" style="min-height:32px; padding:4px 12px; font-size:0.8rem;">Finish year →</button>
         </div>
       `;
     }
 
     footerBar.innerHTML = `
-      <div class="dual-bars-grid" aria-label="Well Legal Annual Limit and Year Progress">
-        <span class="bar-row-label ${overQuota ? 'overflow' : ''}" id="bar-limit-lbl">Well Legal annual limit</span>
+      <div class="dual-bars-grid" aria-label="Well legal annual limit and year progress">
+        <span class="bar-row-label ${overQuota ? 'overflow' : ''}" id="bar-limit-lbl">Well legal annual limit</span>
         <div class="quota-bar-track ${overQuota ? 'overflow' : ''}" id="bar-limit-track">
           <div class="quota-bar-fill ${overQuota ? 'overflow' : ''}" id="bar-limit-fill" style="width:${quotaPct}%;"></div>
         </div>
-        <span class="bar-row-value num-tabular ${overQuota ? 'overflow' : ''}" id="bar-limit-val">${overQuota ? '⚠ ' : ''}${Math.round(cumM3).toLocaleString()} / 6,000 m³</span>
+        <span class="bar-row-value num-tabular ${overQuota ? 'overflow' : ''}" id="bar-limit-val">${Math.round(cumM3).toLocaleString()} / 6,000 m³</span>
 
         <span class="bar-row-label">Year</span>
         <div class="year-bar-track">
@@ -746,13 +751,13 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
     ).toFixed(1);
 
     container.innerHTML = `
-      <div class="sim-page">
+      <div class="sim-page results-stage-page">
         <section class="farm-viewport-card">
           <div class="farm-hud-bar" id="hud-bar">
-            <div class="hud-progression-row" role="navigation" aria-label="Level Progression">
+            <div class="hud-progression-row" role="navigation" aria-label="Level progression">
               <button type="button" class="prog-step done" data-lvl="level1">
                 <span class="prog-num">✓</span>
-                <span>Level 1<span class="prog-sub"> · Old Habit</span></span>
+                <span>Level 1<span class="prog-sub"> · Old habit</span></span>
               </button>
               <span class="prog-connector done" aria-hidden="true"></span>
               <button type="button" class="prog-step done" data-lvl="level2">
@@ -762,20 +767,20 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
               <span class="prog-connector done" aria-hidden="true"></span>
               <button type="button" class="prog-step active" data-lvl="results">
                 <span class="prog-num">3</span>
-                <span>Key Numbers</span>
+                <span>Key numbers</span>
               </button>
             </div>
 
-            <div class="hud-stats-row" aria-label="Year Summary">
-              <div class="hud-day-badge" aria-label="Full Year Completed">
-                <span class="hud-day-icon">☀️</span>
+            <div class="hud-stats-row" aria-label="Year summary">
+              <div class="hud-day-badge" aria-label="Full year completed">
+                <span class="hud-day-icon">${SUN_ICON_SVG}</span>
                 <span class="hud-day-lbl">Year</span>
                 <span class="hud-day-num num-tabular">365</span>
-                <span class="hud-day-total num-tabular">Days · 100 Palms</span>
+                <span class="hud-day-total num-tabular">days · 100 palms</span>
               </div>
               <span class="stat-divider" aria-hidden="true"></span>
               <div class="stat-metric inline good">
-                <span class="stat-caption">Daily Water</span>
+                <span class="stat-caption">Daily water</span>
                 <span class="stat-value num-tabular">275 → ~${state.simResult.meanSaqiLitersPerPalm} L/day</span>
               </div>
             </div>
@@ -784,8 +789,8 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
           <div class="game-results-stage" id="results-mount"></div>
 
           <div class="farm-footer-bar" id="footer-bar">
-            <div class="dual-bars-grid" aria-label="SAQI 55 Final Well Legal Annual Limit and Year">
-              <span class="bar-row-label">Well Legal annual limit</span>
+            <div class="dual-bars-grid" aria-label="SAQI 55 final well legal annual limit and year">
+              <span class="bar-row-label">Well legal annual limit</span>
               <div class="quota-bar-track">
                 <div class="quota-bar-fill" style="width:${saqiQuotaPct}%;"></div>
               </div>
@@ -800,11 +805,11 @@ export function mountGameExperience(container, { onNavigateApp } = {}) {
 
             <div class="footer-controls-row">
               <div class="footer-prompt">
-                ${savedPctRounded}% groundwater saved (${saqiM3Rounded} m³ vs ${Math.round(state.simResult.totalTradM3).toLocaleString()} m³) — Safe under the 6,000 m³ legal limit.
+                ${savedPctRounded}% groundwater saved (${saqiM3Rounded} m³ vs ${Math.round(state.simResult.totalTradM3).toLocaleString()} m³) — under the 6,000 m³ legal limit
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
-                <button type="button" class="btn-primary" id="res-replay-btn" style="min-height:40px; padding:6px 18px; font-size:0.88rem;">
-                  ↺ Replay
+                <button type="button" class="btn-primary" id="res-replay-btn" style="min-height:40px; padding:6px 18px; font-size:0.86rem;">
+                  Replay
                 </button>
                 <button type="button" class="btn-secondary" id="res-open-app-btn" style="min-height:40px; padding:6px 16px; font-size:0.85rem;">
                   Open Farmer App →

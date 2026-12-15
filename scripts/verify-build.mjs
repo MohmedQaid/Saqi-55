@@ -205,7 +205,7 @@ const compiledIndexHtml = `<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
@@ -226,17 +226,6 @@ ${combinedCss}
     </a>
 
     <div class="saqi-nav-controls">
-      <nav class="saqi-mode-switch" aria-label="Switch Experience">
-        <button type="button" class="saqi-mode-btn" data-navmode="sim">
-          <span class="mode-lbl-full">Simulation</span>
-          <span class="mode-lbl-short">Sim</span>
-        </button>
-        <button type="button" class="saqi-mode-btn" data-navmode="app">
-          <span class="mode-lbl-full">Farmer App</span>
-          <span class="mode-lbl-short">App</span>
-        </button>
-      </nav>
-
       <button type="button" class="saqi-citations-btn" id="open-citations-btn" aria-haspopup="dialog" aria-expanded="false">
         <span class="mode-lbl-full">Citation and Data Sources</span>
         <span class="mode-lbl-short">Citations</span>

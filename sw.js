@@ -1,9 +1,9 @@
-const CACHE_NAME = 'saqi55-pwa-v47';
+const CACHE_NAME = 'saqi55-pwa-v48';
 
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/manifest.webmanifest',
+  '/assets/manifest.webmanifest',
   '/assets/icons/saqi-logo.png',
   '/assets/icons/saqi-symbol.png',
   '/assets/icons/saqi-symbol-light.png',
@@ -15,9 +15,9 @@ const APP_SHELL = [
   '/assets/audio/voice-hi.mp3',
   '/assets/audio/voice-bn.mp3',
   '/data/al-dhafra-2025-et0.json',
-  '/styles/theme.css',
-  '/styles/app.css',
-  '/styles/game.css',
+  '/src/styles/theme.css',
+  '/src/styles/app.css',
+  '/src/styles/game.css',
   '/src/main.js',
   '/src/science/irrigationModel.js',
   '/src/science/weatherService.js',

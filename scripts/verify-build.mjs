@@ -27,16 +27,15 @@ const MODULE_ORDER = [
 ];
 
 const CSS_ORDER = [
-  'styles/theme.css',
-  'styles/app.css',
-  'styles/game.css'
+  'src/styles/theme.css',
+  'src/styles/app.css',
+  'src/styles/game.css'
 ];
 
 const REQUIRED_FILES = [
-  'manifest.webmanifest',
+  'assets/manifest.webmanifest',
   'sw.js',
   'netlify.toml',
-  '_redirects',
   'assets/icons/saqi-logo.png',
   'assets/icons/saqi-symbol.png',
   'assets/icons/saqi-symbol-light.png',
@@ -197,7 +196,7 @@ const compiledIndexHtml = `<!DOCTYPE html>
     if (window.location.protocol !== 'file:') {
       var m = document.createElement('link');
       m.rel = 'manifest';
-      m.href = './manifest.webmanifest';
+      m.href = './assets/manifest.webmanifest';
       document.head.appendChild(m);
     }
   </script>

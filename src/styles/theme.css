@@ -433,8 +433,16 @@ select {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   background: #122118;
+}
+
+.home-intro-video:fullscreen,
+.home-intro-video:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000000;
 }
 
 .home-video-play-overlay {

@@ -43,6 +43,7 @@ function resolveRouteMode() {
 
   if (hash === '#app' || hash === '#/app') return 'app';
   if (hash === '#sim' || hash === '#/sim') return 'sim';
+  if (isStandaloneInstalled()) return 'app';
   if (hash === '#home' || hash === '#/') return 'home';
 
   if (path.endsWith('/app') || path.endsWith('/app/')) return 'app';
@@ -472,7 +473,7 @@ brandLink?.addEventListener('click', (e) => {
   sfx.playTap();
   closeCitationsModal();
   closeInstallGuideModal();
-  navigateTo('home');
+  navigateTo(isStandaloneInstalled() ? 'app' : 'home');
 });
 
 citationsBtn?.addEventListener('click', () => {

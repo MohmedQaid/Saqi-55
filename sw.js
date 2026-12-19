@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saqi55-pwa-v50';
+const CACHE_NAME = 'saqi55-pwa-v51';
 
 const APP_SHELL = [
   '/',
@@ -21,7 +21,6 @@ const APP_SHELL = [
   '/src/main.js',
   '/src/science/irrigationModel.js',
   '/src/science/weatherService.js',
-  '/src/science/penOcr.js',
   '/src/audio/soundEffects.js',
   '/src/audio/elevenVoiceSprites.js',
   '/src/audio/voiceGuide.js',

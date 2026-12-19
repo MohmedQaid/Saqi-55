@@ -1,12 +1,10 @@
 import { normalizeSalinityReading } from '../science/irrigationModel.js';
-import { analyzeSaltPenImage } from '../science/penOcr.js';
 import { sfx } from '../audio/soundEffects.js';
-import { CAMERA_ICON_SVG, CLOSE_ICON_SVG } from './setupTab.js';
+import { CLOSE_ICON_SVG } from './setupTab.js';
 
 export function renderSaltCheckTab(root, { state, updateState }) {
   let pendingRaw = state.rawPenValue ?? state.ecwDsm;
   let pendingUnit = state.rawPenUnit || 'mS/cm';
-  let ocrStatus = null;
 
   function renderInner() {
     const norm = normalizeSalinityReading(pendingRaw, pendingUnit);
@@ -73,29 +71,6 @@ export function renderSaltCheckTab(root, { state, updateState }) {
             value="${norm.ecwDsm}"
             class="ec-slider"
           />
-
-          <label class="btn-secondary" style="min-height:40px; padding:0 14px; font-size:0.82rem; cursor:pointer;">
-            ${CAMERA_ICON_SVG}
-            <span>Scan pen photo</span>
-            <input id="pen-camera-input" type="file" accept="image/*" capture="environment" style="display:none;" />
-          </label>
-
-          ${
-            ocrStatus
-              ? `
-            <div class="ocr-preview-frame">
-              <img src="${ocrStatus.previewDataUrl}" alt="Scanned EC pen" />
-            </div>
-            ${
-              ocrStatus.hasSunGlare
-                ? `<div class="timer-safety-note survival">Shade the pen screen or adjust the slider above</div>`
-                : ocrStatus.detectedText
-                ? `<div class="ed-badge mint" style="align-self:flex-start;"><span class="status-dot ok"></span><span>${ocrStatus.detectedText}</span></div>`
-                : ''
-            }
-          `
-              : ''
-          }
         </div>
 
         <button type="button" class="btn-primary" id="confirm-salt-btn" style="width:100%; min-height:44px; margin-top:8px;">
@@ -116,30 +91,6 @@ export function renderSaltCheckTab(root, { state, updateState }) {
         pendingRaw = Number(chip.dataset.sampleEc);
         renderInner();
       });
-    });
-
-    root.querySelector('#pen-camera-input')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const img = new Image();
-      const objUrl = URL.createObjectURL(file);
-      img.onload = async () => {
-        URL.revokeObjectURL(objUrl);
-        const res = await analyzeSaltPenImage(img);
-        ocrStatus = res;
-        if (res.detectedValue !== null) {
-          pendingRaw = res.detectedValue;
-          pendingUnit =
-            res.detectedValue >= 100
-              ? res.detectedValue >= 4500
-                ? 'uS/cm'
-                : 'ppm'
-              : 'mS/cm';
-          sfx.playMeterBeep();
-        }
-        renderInner();
-      };
-      img.src = objUrl;
     });
 
     const rawInput = root.querySelector('#raw-pen-input');

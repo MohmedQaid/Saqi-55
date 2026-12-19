@@ -8,7 +8,6 @@ const ROOT = path.resolve(__dirname, '..');
 const MODULE_ORDER = [
   'src/science/irrigationModel.js',
   'src/science/weatherService.js',
-  'src/science/penOcr.js',
   'src/audio/soundEffects.js',
   'src/audio/elevenVoiceSprites.js',
   'src/audio/voiceGuide.js',

@@ -581,25 +581,6 @@
   box-shadow: var(--shadow-tactile-sm);
 }
 
-.ocr-preview-frame {
-  position: relative;
-  border: var(--border-ink);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--bg-sand-soft);
-  min-height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ocr-preview-frame img {
-  width: 100%;
-  max-height: 164px;
-  object-fit: cover;
-  display: block;
-}
-
 .ec-slider {
   width: 100%;
   accent-color: var(--emerald);

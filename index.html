@@ -3167,6 +3167,25 @@ const HIST_CACHE_KEY = 'saqi55_hist_2025_cache_v1';
 
 let bundledDatasetMemory = null;
 
+const DUBAI_UTC_OFFSET_MS = 4 * 60 * 60 * 1000;
+
+exports.getDubaiDateIso = getDubaiDateIso; function getDubaiDateIso(now = new Date()) {
+  return new Date(now.getTime() + DUBAI_UTC_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+exports.isWeatherStale = isWeatherStale; function isWeatherStale(weather, { now = new Date(), latitude, longitude } = {}) {
+  if (!weather || !Number.isFinite(Number(weather.et0MmDay))) return true;
+  if (weather.source !== 'live_open_meteo') return true;
+  if (weather.date !== getDubaiDateIso(now)) return true;
+  if (Number.isFinite(Number(latitude)) && Math.abs(Number(weather.latitude) - Number(latitude)) > 0.001) {
+    return true;
+  }
+  if (Number.isFinite(Number(longitude)) && Math.abs(Number(weather.longitude) - Number(longitude)) > 0.001) {
+    return true;
+  }
+  return false;
+}
+
 exports.loadBundledAlDhafraWeather = loadBundledAlDhafraWeather; async function loadBundledAlDhafraWeather() {
   if (bundledDatasetMemory) {
     return bundledDatasetMemory;
@@ -5226,7 +5245,7 @@ exports.renderDailyCommandTab = renderDailyCommandTab; function renderDailyComma
   },
   "src/app/farmerAppView.js": function(exports, __req) {
 const { MODEL_CONSTANTS, calculateBubblerFlowLpm, calculateDailyIrrigation } = __req("src/science/irrigationModel.js");
-const { fetchLiveDailyWeather } = __req("src/science/weatherService.js");
+const { fetchLiveDailyWeather, isWeatherStale } = __req("src/science/weatherService.js");
 const { sfx } = __req("src/audio/soundEffects.js");
 const { stopVoiceCommand } = __req("src/audio/voiceGuide.js");
 const { renderSetupTab, GEAR_ICON_SVG } = __req("src/app/setupTab.js");
@@ -5369,6 +5388,25 @@ exports.mountFarmerApp = mountFarmerApp; function mountFarmerApp(container) {
       updateState({ weather, weatherLoading: false });
     }
   };
+
+  const refreshWeatherIfStale = () => {
+    if (destroyed || state.weatherLoading || state.activeModal) return;
+    if (
+      isWeatherStale(state.weather, {
+        latitude: state.latitude,
+        longitude: state.longitude
+      })
+    ) {
+      refreshWeather();
+    }
+  };
+
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      refreshWeatherIfStale();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   function getComputedIrrigation() {
     const flowLpm = calculateBubblerFlowLpm(state.bucketSeconds);
@@ -5553,13 +5591,12 @@ exports.mountFarmerApp = mountFarmerApp; function mountFarmerApp(container) {
   }
 
   render();
-  if (!state.weather) {
-    refreshWeather();
-  }
+  refreshWeatherIfStale();
 
   return () => {
     destroyed = true;
     window.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     stopVoiceCommand();
     if (cleanupTimerView) cleanupTimerView();
     if (cleanupModalView) cleanupModalView();

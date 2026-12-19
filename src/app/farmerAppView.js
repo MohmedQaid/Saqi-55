@@ -3,7 +3,7 @@ import {
   calculateBubblerFlowLpm,
   calculateDailyIrrigation
 } from '../science/irrigationModel.js';
-import { fetchLiveDailyWeather } from '../science/weatherService.js';
+import { fetchLiveDailyWeather, isWeatherStale } from '../science/weatherService.js';
 import { sfx } from '../audio/soundEffects.js';
 import { stopVoiceCommand } from '../audio/voiceGuide.js';
 import { renderSetupTab, GEAR_ICON_SVG } from './setupTab.js';
@@ -146,6 +146,25 @@ export function mountFarmerApp(container) {
       updateState({ weather, weatherLoading: false });
     }
   };
+
+  const refreshWeatherIfStale = () => {
+    if (destroyed || state.weatherLoading || state.activeModal) return;
+    if (
+      isWeatherStale(state.weather, {
+        latitude: state.latitude,
+        longitude: state.longitude
+      })
+    ) {
+      refreshWeather();
+    }
+  };
+
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      refreshWeatherIfStale();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   function getComputedIrrigation() {
     const flowLpm = calculateBubblerFlowLpm(state.bucketSeconds);
@@ -330,13 +349,12 @@ export function mountFarmerApp(container) {
   }
 
   render();
-  if (!state.weather) {
-    refreshWeather();
-  }
+  refreshWeatherIfStale();
 
   return () => {
     destroyed = true;
     window.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     stopVoiceCommand();
     if (cleanupTimerView) cleanupTimerView();
     if (cleanupModalView) cleanupModalView();

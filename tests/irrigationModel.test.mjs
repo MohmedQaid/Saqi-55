@@ -14,6 +14,7 @@ import {
   simulate365Days
 } from '../src/science/irrigationModel.js';
 import { WORKER_LANGUAGES, formatVoiceCommandText } from '../src/audio/voiceGuide.js';
+import { getDubaiDateIso, isWeatherStale } from '../src/science/weatherService.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const datasetPath = path.resolve(__dirname, '../data/al-dhafra-2025-et0.json');
@@ -131,4 +132,26 @@ test('5-language worker voice guide builds stitched segments for EN, AR, UR, HI,
     assert.ok(formatted.suffix.length > 2);
     assert.ok(formatted.fullText.includes('11'));
   }
+});
+
+test('Stored weather is refetched each new Dubai day, after offline fallbacks, and when the farm moves', () => {
+  const noonDubai = new Date('2026-07-10T08:00:00Z');
+  assert.equal(getDubaiDateIso(noonDubai), '2026-07-10');
+  assert.equal(getDubaiDateIso(new Date('2026-07-10T20:30:00Z')), '2026-07-11');
+
+  const live = {
+    source: 'live_open_meteo',
+    date: '2026-07-10',
+    latitude: 23.65,
+    longitude: 53.7,
+    et0MmDay: 9.4
+  };
+  const here = { now: noonDubai, latitude: 23.65, longitude: 53.7 };
+
+  assert.equal(isWeatherStale(live, here), false);
+  assert.equal(isWeatherStale(null, here), true);
+  assert.equal(isWeatherStale(live, { ...here, now: new Date('2026-07-11T08:00:00Z') }), true);
+  assert.equal(isWeatherStale({ ...live, source: 'cached_open_meteo' }, here), true);
+  assert.equal(isWeatherStale({ ...live, source: 'offline_al_dhafra' }, here), true);
+  assert.equal(isWeatherStale(live, { ...here, latitude: 24.21, longitude: 55.74 }), true);
 });

@@ -15,7 +15,7 @@ Zero recurring cost; the only thing a farm buys is a 50 AED salinity pen.
 
 **1. One-time setup.** In Settings the farm picks a voice language, a location (Al Dhafra, Ghayathi, Al Ain, Ras Al Khaimah, or the phone's GPS), and times how many seconds one bubbler takes to fill a 10-liter bucket. That time becomes the bubbler speed: `Q = (10 / seconds) × 60` L/min (40 s gives 15 L/min).
 
-**2. Weather by location.** The app sends the farm's latitude and longitude to the Open-Meteo Forecast API (`api.open-meteo.com/v1/forecast`) and reads today's `et0_fao_evapotranspiration`, the FAO-56 reference evapotranspiration `ET0` in mm/day. It does this on first load and whenever the location is changed, and keeps the reading on the device. With no connection it falls back to the last cached reading, then to a bundled 365-day Al Dhafra dataset ([`data/al-dhafra-2025-et0.json`](./data/al-dhafra-2025-et0.json)).
+**2. Weather by location.** The app sends the farm's latitude and longitude to the Open-Meteo Forecast API (`api.open-meteo.com/v1/forecast`) and reads today's `et0_fao_evapotranspiration`, the FAO-56 reference evapotranspiration `ET0` in mm/day. It fetches a new reading the first time the app is opened each day (UAE time) and whenever the location is changed, and keeps that reading on the device. With no connection it falls back to the last cached reading, then to a bundled 365-day Al Dhafra dataset ([`data/al-dhafra-2025-et0.json`](./data/al-dhafra-2025-et0.json)), and tries the live API again the next time the app is opened.
 
 **3. Weekly salinity.** The farmer types the pen reading (dS/m, µS/cm, or ppm). The app converts it to dS/m, clamps it to 0.5–35.0, and treats it as valid for 7 days. Once it expires, the app shows no minutes until a new reading is entered.
 
@@ -44,7 +44,7 @@ Worked example, asserted in the unit tests: `ET0 = 7.5`, `ECw = 15 dS/m`, `Q = 1
 
 **6. Output in five languages.** The result is one large number of minutes plus one sentence ("Open each palm section valve for 9 minutes today."), shown on screen and spoken aloud in **English, Arabic, Urdu, Hindi, and Bengali**, with right-to-left layout for Arabic and Urdu. Settings labels are in English. The app installs to a phone home screen as an offline PWA with the voice packs bundled.
 
-**7. Verification.** `npm test` runs 7 unit tests covering the flow calculation, unit conversion, `Ks` and `M_leach`, the daily result, sweet-water mixing, the 365-day simulation, and all five language strings.
+**7. Verification.** `npm test` runs 8 unit tests covering the flow calculation, unit conversion, `Ks` and `M_leach`, the daily result, sweet-water mixing, the 365-day simulation, all five language strings, and the daily weather refresh.
 
 ## Novelty
 

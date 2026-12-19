@@ -5,6 +5,25 @@ const HIST_CACHE_KEY = 'saqi55_hist_2025_cache_v1';
 
 let bundledDatasetMemory = null;
 
+const DUBAI_UTC_OFFSET_MS = 4 * 60 * 60 * 1000;
+
+export function getDubaiDateIso(now = new Date()) {
+  return new Date(now.getTime() + DUBAI_UTC_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+export function isWeatherStale(weather, { now = new Date(), latitude, longitude } = {}) {
+  if (!weather || !Number.isFinite(Number(weather.et0MmDay))) return true;
+  if (weather.source !== 'live_open_meteo') return true;
+  if (weather.date !== getDubaiDateIso(now)) return true;
+  if (Number.isFinite(Number(latitude)) && Math.abs(Number(weather.latitude) - Number(latitude)) > 0.001) {
+    return true;
+  }
+  if (Number.isFinite(Number(longitude)) && Math.abs(Number(weather.longitude) - Number(longitude)) > 0.001) {
+    return true;
+  }
+  return false;
+}
+
 export async function loadBundledAlDhafraWeather() {
   if (bundledDatasetMemory) {
     return bundledDatasetMemory;
